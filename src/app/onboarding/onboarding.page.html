@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>{{ 'onboarding.step' | transloco: { current: stepNumber(), total: steps.length } }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @switch (step()) { @case ('preferences') {
+  <div class="intro" data-testid="step-preferences">
+    <h1>{{ 'onboarding.preferences.title' | transloco }}</h1>
+    <p>{{ 'onboarding.preferences.description' | transloco }}</p>
+  </div>
+  <app-reading-preferences />
+  } @case ('folder') {
+  <div class="intro" data-testid="step-folder">
+    <h1>{{ 'onboarding.folder.title' | transloco }}</h1>
+    <p>{{ 'onboarding.folder.description' | transloco }}</p>
+  </div>
+  @if (folder(); as chosen) {
+  <ion-list [inset]="true">
+    <ion-item>
+      <ion-icon slot="start" name="folder-open" aria-hidden="true"></ion-icon>
+      <ion-label>{{ chosen.name }}</ion-label>
+    </ion-item>
+  </ion-list>
+  }
+  <div class="actions">
+    <ion-button data-testid="choose-folder" [fill]="folder() ? 'outline' : 'solid'" (click)="chooseFolder()">
+      <ion-icon slot="start" name="folder-open" aria-hidden="true"></ion-icon>
+      {{ (folder() ? 'onboarding.folder.change' : 'onboarding.folder.choose') | transloco }}
+    </ion-button>
+    @if (folderError()) {
+    <ion-text color="danger">
+      <p>{{ 'onboarding.folder.error' | transloco }}</p>
+    </ion-text>
+    }
+  </div>
+  } @case ('scan') {
+  <div class="intro" data-testid="step-scan">
+    <h1>{{ 'onboarding.scan.title' | transloco }}</h1>
+  </div>
+  <div class="status" aria-live="polite">
+    @if (reading(); as state) {
+    <ion-progress-bar [value]="state.current / state.total"></ion-progress-bar>
+    <p>{{ 'onboarding.scan.reading' | transloco: { current: state.current, total: state.total } }}</p>
+    <ion-note class="file-name">{{ state.name }}</ion-note>
+    } @else if (done(); as state) {
+    <ion-icon class="status-icon" name="checkmark-circle" color="success" aria-hidden="true"></ion-icon>
+    @if (state.total > 0) {
+    <p data-testid="scan-found">{{ 'onboarding.scan.found' | transloco: { count: state.total } }}</p>
+    } @else {
+    <p data-testid="scan-empty">
+      {{ (isIos ? 'onboarding.scan.emptyIos' : 'onboarding.scan.emptyAndroid') | transloco }}
+    </p>
+    } } @else if (scan().phase === 'error') {
+    <ion-icon class="status-icon" name="alert-circle" color="danger" aria-hidden="true"></ion-icon>
+    <p data-testid="scan-error">{{ 'onboarding.scan.error' | transloco }}</p>
+    <ion-button fill="outline" (click)="retry()">{{ 'common.retry' | transloco }}</ion-button>
+    } @else {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+    <p>{{ 'onboarding.scan.listing' | transloco }}</p>
+    }
+  </div>
+  } }
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      @if (canGoBack()) {
+      <ion-button data-testid="back" (click)="back()">
+        <ion-icon slot="start" name="arrow-back" aria-hidden="true"></ion-icon>
+        {{ 'common.back' | transloco }}
+      </ion-button>
+      }
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button data-testid="next" [strong]="true" [disabled]="!canGoNext()" (click)="next()">
+        {{ (step() === 'scan' ? 'common.start' : 'common.next') | transloco }} @if (step() !== 'scan') {
+        <ion-icon slot="end" name="arrow-forward" aria-hidden="true"></ion-icon>
+        }
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

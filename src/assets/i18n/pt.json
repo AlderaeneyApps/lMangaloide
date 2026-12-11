@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Início"
+  },
+  "settings": {
+    "title": "Configurações",
+    "language": "Idioma",
+    "readerMode": "Modo de leitura",
+    "infiniteScroll": "Rolagem infinita",
+    "paginated": "Página a página",
+    "readingDirection": "Direção das páginas",
+    "leftToRight": "Da esquerda para a direita",
+    "rightToLeft": "Da direita para a esquerda",
+    "library": {
+      "title": "Biblioteca",
+      "folder": "Pasta de bandas desenhadas",
+      "noFolder": "Nenhuma pasta escolhida",
+      "changeFolder": "Escolher outra pasta",
+      "rescan": "Analisar biblioteca novamente",
+      "confirmTitle": "Escolher outra pasta?",
+      "confirmMessage": "A sua biblioteca e o progresso de leitura serão substituídos pelas bandas desenhadas da pasta escolhida.",
+      "confirm": "Escolher pasta",
+      "listing": "A procurar novas bandas desenhadas…",
+      "reading": "A adicionar nova banda desenhada {{current}} de {{total}}",
+      "total": "Bandas desenhadas na biblioteca: {{count}}",
+      "changes": "Novas: {{added}} · Removidas: {{removed}}",
+      "error": "Ocorreu um erro ao procurar bandas desenhadas.",
+      "folderLost": "O lMangaloide já não consegue abrir a pasta. Escolha-a novamente.",
+      "hintAndroid": "Só são lidas as bandas desenhadas adicionadas desde a última análise. A análise continua enquanto usa a app.",
+      "hintIos": "Adicione ficheiros .cbz à pasta lMangaloide na app Ficheiros e analise novamente. A análise continua enquanto usa a app."
+    }
+  },
+  "common": {
+    "next": "Seguinte",
+    "back": "Voltar",
+    "start": "Começar",
+    "retry": "Tentar novamente",
+    "cancel": "Cancelar"
+  },
+  "onboarding": {
+    "step": "Passo {{current}} de {{total}}",
+    "preferences": {
+      "title": "Bem-vindo ao lMangaloide",
+      "description": "Escolha o seu idioma e como prefere ler. Pode alterar isto mais tarde nas Configurações."
+    },
+    "folder": {
+      "title": "A sua pasta de banda desenhada",
+      "description": "Escolha a pasta onde guarda a sua banda desenhada .cbz ou crie uma nova. O lMangaloide vai procurar nela e em todas as suas subpastas.",
+      "choose": "Escolher pasta",
+      "change": "Escolher outra pasta",
+      "error": "Não foi possível abrir a pasta. Tente novamente."
+    },
+    "scan": {
+      "title": "A sua biblioteca",
+      "listing": "A procurar banda desenhada…",
+      "reading": "A ler a banda desenhada {{current}} de {{total}}",
+      "found": "Banda desenhada encontrada: {{count}}",
+      "emptyIos": "Ainda não há banda desenhada. Copie os seus ficheiros .cbz para a pasta lMangaloide na app Ficheiros.",
+      "emptyAndroid": "Não foi encontrada banda desenhada .cbz nesta pasta nem nas suas subpastas.",
+      "error": "Algo correu mal ao procurar banda desenhada."
+    }
+  }
+}

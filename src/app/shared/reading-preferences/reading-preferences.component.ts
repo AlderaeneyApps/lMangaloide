@@ -1,0 +1,67 @@
+import { Component, inject } from '@angular/core';
+import type { RadioGroupCustomEvent, SelectCustomEvent } from '@ionic/angular';
+import {
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonRadio,
+  IonRadioGroup,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+
+import { ReaderMode, ReadingDirection } from '../../models/settings.model';
+import { LanguageService } from '../../services/language.service';
+import { SettingsService } from '../../services/settings.service';
+
+/** The language and reading options, shared by the settings page and the first-run setup. */
+@Component({
+  selector: 'app-reading-preferences',
+  templateUrl: 'reading-preferences.component.html',
+  imports: [
+    IonList,
+    IonListHeader,
+    IonItem,
+    IonLabel,
+    IonSelect,
+    IonSelectOption,
+    IonRadioGroup,
+    IonRadio,
+    TranslocoPipe,
+  ],
+})
+export class ReadingPreferencesComponent {
+  protected readonly language = inject(LanguageService);
+  protected readonly settings = inject(SettingsService);
+  protected readonly ReaderMode = ReaderMode;
+  protected readonly ReadingDirection = ReadingDirection;
+
+  protected async onLanguageChange(event: SelectCustomEvent<string>): Promise<void> {
+    try {
+      await this.language.setLanguage(event.detail.value);
+    } catch (error) {
+      // setLanguage applies the language even when it can't be saved.
+      console.error('Could not save the language', error);
+    }
+  }
+
+  protected async onReaderModeChange(event: RadioGroupCustomEvent<ReaderMode>): Promise<void> {
+    try {
+      await this.settings.setReaderMode(event.detail.value);
+    } catch (error) {
+      console.error('Could not save the reader mode', error);
+      event.target.value = this.settings.readerMode();
+    }
+  }
+
+  protected async onReadingDirectionChange(event: RadioGroupCustomEvent<ReadingDirection>): Promise<void> {
+    try {
+      await this.settings.setReadingDirection(event.detail.value);
+    } catch (error) {
+      console.error('Could not save the reading direction', error);
+      event.target.value = this.settings.readingDirection();
+    }
+  }
+}

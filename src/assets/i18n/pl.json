@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Główna"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "language": "Język",
+    "readerMode": "Tryb czytania",
+    "infiniteScroll": "Przewijanie ciągłe",
+    "paginated": "Strona po stronie",
+    "readingDirection": "Kierunek stron",
+    "leftToRight": "Od lewej do prawej",
+    "rightToLeft": "Od prawej do lewej",
+    "library": {
+      "title": "Biblioteka",
+      "folder": "Folder z komiksami",
+      "noFolder": "Nie wybrano folderu",
+      "changeFolder": "Wybierz inny folder",
+      "rescan": "Przeskanuj bibliotekę ponownie",
+      "confirmTitle": "Wybrać inny folder?",
+      "confirmMessage": "Twoja biblioteka i postęp czytania zostaną zastąpione komiksami z wybranego folderu.",
+      "confirm": "Wybierz folder",
+      "listing": "Szukanie nowych komiksów…",
+      "reading": "Dodawanie nowego komiksu {{current}} z {{total}}",
+      "total": "Komiksy w bibliotece: {{count}}",
+      "changes": "Nowe: {{added}} · Usunięte: {{removed}}",
+      "error": "Coś poszło nie tak podczas szukania komiksów.",
+      "folderLost": "lMangaloide nie może już otworzyć folderu z komiksami. Wybierz go ponownie.",
+      "hintAndroid": "Odczytywane są tylko komiksy dodane od ostatniego skanowania. Skanowanie trwa, gdy korzystasz z aplikacji.",
+      "hintIos": "Dodaj pliki .cbz do folderu lMangaloide w aplikacji Pliki i przeskanuj ponownie. Skanowanie trwa, gdy korzystasz z aplikacji."
+    }
+  },
+  "common": {
+    "next": "Dalej",
+    "back": "Wstecz",
+    "start": "Zaczynamy",
+    "retry": "Spróbuj ponownie",
+    "cancel": "Anuluj"
+  },
+  "onboarding": {
+    "step": "Krok {{current}} z {{total}}",
+    "preferences": {
+      "title": "Witaj w lMangaloide",
+      "description": "Wybierz język i sposób czytania. Możesz to później zmienić w Ustawieniach."
+    },
+    "folder": {
+      "title": "Twój folder z komiksami",
+      "description": "Wybierz folder, w którym trzymasz komiksy .cbz, lub utwórz nowy. lMangaloide będzie szukać komiksów w nim i we wszystkich jego podfolderach.",
+      "choose": "Wybierz folder",
+      "change": "Wybierz inny folder",
+      "error": "Nie udało się otworzyć folderu. Spróbuj ponownie."
+    },
+    "scan": {
+      "title": "Twoja biblioteka",
+      "listing": "Szukanie komiksów…",
+      "reading": "Czytanie komiksu {{current}} z {{total}}",
+      "found": "Znalezione komiksy: {{count}}",
+      "emptyIos": "Nie ma jeszcze komiksów. Skopiuj pliki .cbz do folderu lMangaloide w aplikacji Pliki.",
+      "emptyAndroid": "W tym folderze ani w jego podfolderach nie znaleziono komiksów .cbz.",
+      "error": "Podczas szukania komiksów wystąpił błąd."
+    }
+  }
+}

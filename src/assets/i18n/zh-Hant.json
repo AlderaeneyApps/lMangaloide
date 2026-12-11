@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "首頁"
+  },
+  "settings": {
+    "title": "設定",
+    "language": "語言",
+    "readerMode": "閱讀模式",
+    "infiniteScroll": "無限捲動",
+    "paginated": "逐頁閱讀",
+    "readingDirection": "翻頁方向",
+    "leftToRight": "從左到右",
+    "rightToLeft": "從右到左",
+    "library": {
+      "title": "書庫",
+      "folder": "漫畫資料夾",
+      "noFolder": "未選擇資料夾",
+      "changeFolder": "選擇其他資料夾",
+      "rescan": "重新掃描書庫",
+      "confirmTitle": "選擇其他資料夾？",
+      "confirmMessage": "你的書庫和閱讀進度將被所選資料夾中的漫畫取代。",
+      "confirm": "選擇資料夾",
+      "listing": "正在尋找新漫畫…",
+      "reading": "正在加入新漫畫 {{current}} / {{total}}",
+      "total": "書庫中的漫畫：{{count}}",
+      "changes": "新增：{{added}} · 移除：{{removed}}",
+      "error": "尋找漫畫時發生錯誤。",
+      "folderLost": "lMangaloide 無法再開啟漫畫資料夾。請重新選擇。",
+      "hintAndroid": "只讀取上次掃描後新增的漫畫。使用 App 時掃描會繼續進行。",
+      "hintIos": "將 .cbz 檔案加入「檔案」App 中的 lMangaloide 資料夾，然後重新掃描。使用 App 時掃描會繼續進行。"
+    }
+  },
+  "common": {
+    "next": "下一步",
+    "back": "返回",
+    "start": "開始",
+    "retry": "重試",
+    "cancel": "取消"
+  },
+  "onboarding": {
+    "step": "第 {{current}} 步，共 {{total}} 步",
+    "preferences": {
+      "title": "歡迎使用 lMangaloide",
+      "description": "選擇語言和閱讀方式。之後可以在設定中更改。"
+    },
+    "folder": {
+      "title": "漫畫資料夾",
+      "description": "選擇存放 .cbz 漫畫的資料夾，或建立新的資料夾。lMangaloide 會在其中及所有子資料夾中尋找漫畫。",
+      "choose": "選擇資料夾",
+      "change": "選擇其他資料夾",
+      "error": "無法打開該資料夾，請再試一次。"
+    },
+    "scan": {
+      "title": "你的書庫",
+      "listing": "正在尋找漫畫…",
+      "reading": "正在讀取第 {{current}} 本，共 {{total}} 本",
+      "found": "找到的漫畫：{{count}}",
+      "emptyIos": "還沒有漫畫。請將 .cbz 檔案複製到「檔案」App 中的 lMangaloide 資料夾。",
+      "emptyAndroid": "在此資料夾及其子資料夾中找不到 .cbz 漫畫。",
+      "error": "尋找漫畫時發生錯誤。"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "home": {
+    "title": "Koti"
+  },
+  "settings": {
+    "title": "Asetukset",
+    "language": "Kieli",
+    "readerMode": "Lukutila",
+    "infiniteScroll": "Loputon vieritys",
+    "paginated": "Sivu kerrallaan",
+    "readingDirection": "Sivujen suunta",
+    "leftToRight": "Vasemmalta oikealle",
+    "rightToLeft": "Oikealta vasemmalle",
+    "library": {
+      "title": "Kirjasto",
+      "folder": "Sarjakuvakansio",
+      "noFolder": "Kansiota ei ole valittu",
+      "changeFolder": "Valitse toinen kansio",
+      "rescan": "Skannaa kirjasto uudelleen",
+      "confirmTitle": "Valitaanko toinen kansio?",
+      "confirmMessage": "Kirjastosi ja lukuedistymisesi korvataan valitsemasi kansion sarjakuvilla.",
+      "confirm": "Valitse kansio",
+      "listing": "Etsitään uusia sarjakuvia…",
+      "reading": "Lisätään uutta sarjakuvaa {{current}}/{{total}}",
+      "total": "Sarjakuvia kirjastossa: {{count}}",
+      "changes": "Uusia: {{added}} · Poistettu: {{removed}}",
+      "error": "Sarjakuvien etsinnässä tapahtui virhe.",
+      "folderLost": "lMangaloide ei voi enää avata sarjakuvakansiota. Valitse se uudelleen.",
+      "hintAndroid": "Vain edellisen skannauksen jälkeen lisätyt sarjakuvat luetaan. Skannaus jatkuu, kun käytät sovellusta.",
+      "hintIos": "Lisää .cbz-tiedostoja Tiedostot-apin lMangaloide-kansioon ja skannaa uudelleen. Skannaus jatkuu, kun käytät sovellusta."
+    }
+  },
+  "common": {
+    "next": "Seuraava",
+    "back": "Takaisin",
+    "start": "Aloita",
+    "retry": "Yritä uudelleen",
+    "cancel": "Peruuta"
+  },
+  "onboarding": {
+    "step": "Vaihe {{current}}/{{total}}",
+    "preferences": {
+      "title": "Tervetuloa lMangaloideen",
+      "description": "Valitse kieli ja tapa, jolla haluat lukea. Voit muuttaa näitä myöhemmin asetuksista."
+    },
+    "folder": {
+      "title": "Sarjakuvakansiosi",
+      "description": "Valitse kansio, jossa säilytät .cbz-sarjakuviasi, tai luo uusi. lMangaloide etsii sarjakuvia siitä ja kaikista sen alikansioista.",
+      "choose": "Valitse kansio",
+      "change": "Valitse toinen kansio",
+      "error": "Kansiota ei voitu avata. Yritä uudelleen."
+    },
+    "scan": {
+      "title": "Kirjastosi",
+      "listing": "Etsitään sarjakuvia…",
+      "reading": "Luetaan sarjakuvaa {{current}}/{{total}}",
+      "found": "Sarjakuvia löytyi: {{count}}",
+      "emptyIos": "Ei vielä sarjakuvia. Kopioi .cbz-tiedostosi Tiedostot-apin lMangaloide-kansioon.",
+      "emptyAndroid": "Tästä kansiosta tai sen alikansioista ei löytynyt .cbz-sarjakuvia.",
+      "error": "Sarjakuvien etsinnässä tapahtui virhe."
+    }
+  }
+}

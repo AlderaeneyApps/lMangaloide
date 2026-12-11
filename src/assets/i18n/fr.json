@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Accueil"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "language": "Langue",
+    "readerMode": "Mode de lecture",
+    "infiniteScroll": "Défilement continu",
+    "paginated": "Page par page",
+    "readingDirection": "Sens de lecture",
+    "leftToRight": "De gauche à droite",
+    "rightToLeft": "De droite à gauche",
+    "library": {
+      "title": "Bibliothèque",
+      "folder": "Dossier de BD",
+      "noFolder": "Aucun dossier choisi",
+      "changeFolder": "Choisir un autre dossier",
+      "rescan": "Réanalyser la bibliothèque",
+      "confirmTitle": "Choisir un autre dossier ?",
+      "confirmMessage": "Votre bibliothèque et votre progression de lecture seront remplacées par les BD du dossier choisi.",
+      "confirm": "Choisir le dossier",
+      "listing": "Recherche de nouvelles BD…",
+      "reading": "Ajout de la nouvelle BD {{current}} sur {{total}}",
+      "total": "BD dans votre bibliothèque : {{count}}",
+      "changes": "Nouvelles : {{added}} · Supprimées : {{removed}}",
+      "error": "Un problème est survenu lors de la recherche de BD.",
+      "folderLost": "lMangaloide ne peut plus ouvrir le dossier de BD. Choisissez-le à nouveau.",
+      "hintAndroid": "Seules les BD ajoutées depuis la dernière analyse sont lues. L'analyse continue pendant que vous utilisez l'app.",
+      "hintIos": "Ajoutez des fichiers .cbz dans le dossier lMangaloide de l'app Fichiers, puis réanalysez. L'analyse continue pendant que vous utilisez l'app."
+    }
+  },
+  "common": {
+    "next": "Suivant",
+    "back": "Retour",
+    "start": "Commencer",
+    "retry": "Réessayer",
+    "cancel": "Annuler"
+  },
+  "onboarding": {
+    "step": "Étape {{current}} sur {{total}}",
+    "preferences": {
+      "title": "Bienvenue dans lMangaloide",
+      "description": "Choisissez votre langue et votre façon de lire. Vous pourrez modifier cela plus tard dans les Paramètres."
+    },
+    "folder": {
+      "title": "Votre dossier de BD",
+      "description": "Choisissez le dossier où vous rangez vos BD .cbz, ou créez-en un. lMangaloide y cherchera des BD, ainsi que dans tous ses sous-dossiers.",
+      "choose": "Choisir un dossier",
+      "change": "Choisir un autre dossier",
+      "error": "Impossible d'ouvrir le dossier. Veuillez réessayer."
+    },
+    "scan": {
+      "title": "Votre bibliothèque",
+      "listing": "Recherche de BD…",
+      "reading": "Lecture de la BD {{current}} sur {{total}}",
+      "found": "BD trouvées : {{count}}",
+      "emptyIos": "Aucune BD pour l'instant. Copiez vos fichiers .cbz dans le dossier lMangaloide de l'app Fichiers.",
+      "emptyAndroid": "Aucune BD .cbz n'a été trouvée dans ce dossier ni dans ses sous-dossiers.",
+      "error": "Une erreur s'est produite lors de la recherche de BD."
+    }
+  }
+}

@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Inicio"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "readerMode": "Modo de lectura",
+    "infiniteScroll": "Desplazamiento infinito",
+    "paginated": "Página a página",
+    "readingDirection": "Dirección de las páginas",
+    "leftToRight": "De izquierda a derecha",
+    "rightToLeft": "De derecha a izquierda",
+    "library": {
+      "title": "Biblioteca",
+      "folder": "Carpeta de cómics",
+      "noFolder": "No se ha elegido ninguna carpeta",
+      "changeFolder": "Elegir otra carpeta",
+      "rescan": "Volver a escanear la biblioteca",
+      "confirmTitle": "¿Elegir otra carpeta?",
+      "confirmMessage": "Tu biblioteca y tu progreso de lectura se sustituirán por los cómics de la carpeta que elijas.",
+      "confirm": "Elegir carpeta",
+      "listing": "Buscando cómics nuevos…",
+      "reading": "Añadiendo cómic nuevo {{current}} de {{total}}",
+      "total": "Cómics en tu biblioteca: {{count}}",
+      "changes": "Nuevos: {{added}} · Eliminados: {{removed}}",
+      "error": "Algo ha fallado al buscar cómics.",
+      "folderLost": "lMangaloide ya no puede abrir la carpeta de cómics. Vuelve a elegirla.",
+      "hintAndroid": "Solo se leen los cómics añadidos desde el último escaneo. El escaneo continúa mientras usas la aplicación.",
+      "hintIos": "Añade archivos .cbz a la carpeta lMangaloide en la app Archivos y vuelve a escanear. El escaneo continúa mientras usas la aplicación."
+    }
+  },
+  "common": {
+    "next": "Siguiente",
+    "back": "Atrás",
+    "start": "Empezar",
+    "retry": "Reintentar",
+    "cancel": "Cancelar"
+  },
+  "onboarding": {
+    "step": "Paso {{current}} de {{total}}",
+    "preferences": {
+      "title": "Bienvenido a lMangaloide",
+      "description": "Elige tu idioma y cómo prefieres leer. Puedes cambiarlo más adelante en Ajustes."
+    },
+    "folder": {
+      "title": "Tu carpeta de cómics",
+      "description": "Elige la carpeta donde guardas tus cómics .cbz o crea una nueva. lMangaloide buscará cómics en ella y en todas sus subcarpetas.",
+      "choose": "Elegir carpeta",
+      "change": "Elegir otra carpeta",
+      "error": "No se ha podido abrir la carpeta. Inténtalo de nuevo."
+    },
+    "scan": {
+      "title": "Tu biblioteca",
+      "listing": "Buscando cómics…",
+      "reading": "Leyendo el cómic {{current}} de {{total}}",
+      "found": "Cómics encontrados: {{count}}",
+      "emptyIos": "Aún no hay cómics. Copia tus archivos .cbz en la carpeta lMangaloide de la app Archivos.",
+      "emptyAndroid": "No se han encontrado cómics .cbz en esta carpeta ni en sus subcarpetas.",
+      "error": "Algo ha fallado al buscar cómics."
+    }
+  }
+}

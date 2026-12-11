@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "ホーム"
+  },
+  "settings": {
+    "title": "設定",
+    "language": "言語",
+    "readerMode": "読書モード",
+    "infiniteScroll": "無限スクロール",
+    "paginated": "1ページずつ",
+    "readingDirection": "ページの方向",
+    "leftToRight": "左から右",
+    "rightToLeft": "右から左",
+    "library": {
+      "title": "ライブラリ",
+      "folder": "コミックフォルダ",
+      "noFolder": "フォルダが選択されていません",
+      "changeFolder": "別のフォルダを選択",
+      "rescan": "ライブラリを再スキャン",
+      "confirmTitle": "別のフォルダを選択しますか？",
+      "confirmMessage": "ライブラリと読書の進捗は、選択したフォルダのコミックに置き換えられます。",
+      "confirm": "フォルダを選択",
+      "listing": "新しいコミックを探しています…",
+      "reading": "新しいコミックを追加中 {{current}} / {{total}}",
+      "total": "ライブラリのコミック: {{count}}",
+      "changes": "新規: {{added}} · 削除: {{removed}}",
+      "error": "コミックの検索中に問題が発生しました。",
+      "folderLost": "lMangaloide はコミックフォルダを開けなくなりました。もう一度選択してください。",
+      "hintAndroid": "前回のスキャン以降に追加されたコミックだけを読み込みます。アプリを使っている間もスキャンは続きます。",
+      "hintIos": "「ファイル」アプリの lMangaloide フォルダに .cbz ファイルを追加してから再スキャンしてください。アプリを使っている間もスキャンは続きます。"
+    }
+  },
+  "common": {
+    "next": "次へ",
+    "back": "戻る",
+    "start": "はじめる",
+    "retry": "再試行",
+    "cancel": "キャンセル"
+  },
+  "onboarding": {
+    "step": "ステップ {{current}}/{{total}}",
+    "preferences": {
+      "title": "lMangaloide へようこそ",
+      "description": "言語と読み方を選んでください。あとから設定で変更できます。"
+    },
+    "folder": {
+      "title": "コミックのフォルダ",
+      "description": ".cbz コミックを保存しているフォルダを選ぶか、新しいフォルダを作成してください。lMangaloide はそのフォルダとすべてのサブフォルダからコミックを探します。",
+      "choose": "フォルダを選択",
+      "change": "別のフォルダを選択",
+      "error": "フォルダを開けませんでした。もう一度お試しください。"
+    },
+    "scan": {
+      "title": "ライブラリ",
+      "listing": "コミックを探しています…",
+      "reading": "コミックを読み込み中 {{current}}/{{total}}",
+      "found": "見つかったコミック: {{count}}",
+      "emptyIos": "まだコミックがありません。「ファイル」App の lMangaloide フォルダに .cbz ファイルをコピーしてください。",
+      "emptyAndroid": "このフォルダとサブフォルダに .cbz コミックは見つかりませんでした。",
+      "error": "コミックの検索中に問題が発生しました。"
+    }
+  }
+}

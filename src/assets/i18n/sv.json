@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Hem"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "language": "Språk",
+    "readerMode": "Läsläge",
+    "infiniteScroll": "Oändlig rullning",
+    "paginated": "Sida för sida",
+    "readingDirection": "Läsriktning",
+    "leftToRight": "Från vänster till höger",
+    "rightToLeft": "Från höger till vänster",
+    "library": {
+      "title": "Bibliotek",
+      "folder": "Serietidningsmapp",
+      "noFolder": "Ingen mapp vald",
+      "changeFolder": "Välj en annan mapp",
+      "rescan": "Skanna biblioteket igen",
+      "confirmTitle": "Välja en annan mapp?",
+      "confirmMessage": "Ditt bibliotek och din läsframsteg ersätts med serierna i mappen du väljer.",
+      "confirm": "Välj mapp",
+      "listing": "Letar efter nya serier…",
+      "reading": "Lägger till ny serie {{current}} av {{total}}",
+      "total": "Serier i biblioteket: {{count}}",
+      "changes": "Nya: {{added}} · Borttagna: {{removed}}",
+      "error": "Något gick fel när serier söktes.",
+      "folderLost": "lMangaloide kan inte längre öppna seriemappen. Välj den igen.",
+      "hintAndroid": "Bara serier som lagts till sedan förra skanningen läses. Skanningen fortsätter medan du använder appen.",
+      "hintIos": "Lägg .cbz-filer i mappen lMangaloide i appen Filer och skanna igen. Skanningen fortsätter medan du använder appen."
+    }
+  },
+  "common": {
+    "next": "Nästa",
+    "back": "Tillbaka",
+    "start": "Börja",
+    "retry": "Försök igen",
+    "cancel": "Avbryt"
+  },
+  "onboarding": {
+    "step": "Steg {{current}} av {{total}}",
+    "preferences": {
+      "title": "Välkommen till lMangaloide",
+      "description": "Välj språk och hur du vill läsa. Du kan ändra detta senare i Inställningar."
+    },
+    "folder": {
+      "title": "Din seriemapp",
+      "description": "Välj mappen där du har dina .cbz-serier, eller skapa en ny. lMangaloide letar efter serier i den och i alla dess undermappar.",
+      "choose": "Välj mapp",
+      "change": "Välj en annan mapp",
+      "error": "Det gick inte att öppna mappen. Försök igen."
+    },
+    "scan": {
+      "title": "Ditt bibliotek",
+      "listing": "Letar efter serier …",
+      "reading": "Läser serie {{current}} av {{total}}",
+      "found": "Hittade serier: {{count}}",
+      "emptyIos": "Inga serier än. Kopiera dina .cbz-filer till mappen lMangaloide i appen Filer.",
+      "emptyAndroid": "Inga .cbz-serier hittades i den här mappen eller dess undermappar.",
+      "error": "Något gick fel när serierna söktes."
+    }
+  }
+}

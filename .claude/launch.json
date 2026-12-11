@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "ng",
+        "serve",
+        "--port",
+        "4300"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "app-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "ng",
+        "serve",
+        "--configuration",
+        "production",
+        "--port",
+        "4301"
+      ],
+      "port": 4301
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<ion-list [inset]="true">
+  <ion-item>
+    <ion-select
+      data-testid="language-select"
+      [label]="'settings.language' | transloco"
+      interface="popover"
+      [value]="language.current()"
+      (ionChange)="onLanguageChange($event)"
+    >
+      @for (option of language.options; track option.code) {
+        <ion-select-option [value]="option.code">{{ option.name }}</ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
+</ion-list>
+
+<ion-list [inset]="true">
+  <ion-list-header>
+    <ion-label>{{ 'settings.readerMode' | transloco }}</ion-label>
+  </ion-list-header>
+  <ion-radio-group data-testid="reader-mode" [value]="settings.readerMode()" (ionChange)="onReaderModeChange($event)">
+    <ion-item>
+      <ion-radio [value]="ReaderMode.InfiniteScroll" justify="space-between">
+        {{ 'settings.infiniteScroll' | transloco }}
+      </ion-radio>
+    </ion-item>
+    <ion-item>
+      <ion-radio [value]="ReaderMode.Paginated" justify="space-between">
+        {{ 'settings.paginated' | transloco }}
+      </ion-radio>
+    </ion-item>
+  </ion-radio-group>
+</ion-list>
+
+@if (settings.readerMode() === ReaderMode.Paginated) {
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>{{ 'settings.readingDirection' | transloco }}</ion-label>
+    </ion-list-header>
+    <ion-radio-group
+      data-testid="reading-direction"
+      [value]="settings.readingDirection()"
+      (ionChange)="onReadingDirectionChange($event)"
+    >
+      <ion-item>
+        <ion-radio [value]="ReadingDirection.LeftToRight" justify="space-between">
+          {{ 'settings.leftToRight' | transloco }}
+        </ion-radio>
+      </ion-item>
+      <ion-item>
+        <ion-radio [value]="ReadingDirection.RightToLeft" justify="space-between">
+          {{ 'settings.rightToLeft' | transloco }}
+        </ion-radio>
+      </ion-item>
+    </ion-radio-group>
+  </ion-list>
+}

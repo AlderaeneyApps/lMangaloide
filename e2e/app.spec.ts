@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('visits the app root url', async ({ page }) => {
+test('opens on the home tab', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('ion-content')).toContainText('Tab 1 page');
+  await expect(page).toHaveURL(/\/tabs\/home$/);
+  await expect(page.locator('ion-tab-button')).toHaveCount(2);
 });

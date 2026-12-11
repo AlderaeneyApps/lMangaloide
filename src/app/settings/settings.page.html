@@ -1,0 +1,75 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>{{ 'settings.title' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">{{ 'settings.title' | transloco }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <app-reading-preferences />
+
+  <ion-list [inset]="true" data-testid="library">
+    <ion-list-header>
+      <ion-label>{{ 'settings.library.title' | transloco }}</ion-label>
+    </ion-list-header>
+
+    @if (library.needsFolder) {
+    <ion-item>
+      <ion-icon slot="start" name="folder-open" aria-hidden="true"></ion-icon>
+      <ion-label>
+        <p>{{ 'settings.library.folder' | transloco }}</p>
+        <h2 data-testid="folder-name">{{ folderName() ?? ('settings.library.noFolder' | transloco) }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item button data-testid="change-folder" [detail]="false" (click)="changeFolder()">
+      <ion-icon slot="start" name="swap-horizontal" color="primary" aria-hidden="true"></ion-icon>
+      <ion-label color="primary">{{ 'settings.library.changeFolder' | transloco }}</ion-label>
+    </ion-item>
+    }
+
+    <ion-item button data-testid="rescan" [detail]="false" [disabled]="scanning()" (click)="rescan()">
+      <ion-icon slot="start" name="refresh" color="primary" aria-hidden="true"></ion-icon>
+      <ion-label color="primary">{{ 'settings.library.rescan' | transloco }}</ion-label>
+    </ion-item>
+
+    @if (scan().phase !== 'idle') {
+    <ion-item lines="none" data-testid="scan-status">
+      <ion-label class="status" aria-live="polite">
+        @if (reading(); as state) {
+        <p>{{ 'settings.library.reading' | transloco: { current: state.current, total: state.total } }}</p>
+        <ion-progress-bar [value]="state.current / state.total"></ion-progress-bar>
+        <ion-note class="file-name">{{ state.name }}</ion-note>
+        } @else if (done(); as state) {
+        <p data-testid="scan-done">{{ 'settings.library.total' | transloco: { count: state.total } }}</p>
+        <ion-note
+          >{{ 'settings.library.changes' | transloco: { added: state.added, removed: state.removed } }}</ion-note
+        >
+        } @else if (scan().phase === 'error') {
+        <ion-text color="danger">
+          <p data-testid="scan-error">
+            {{ (folderLost() ? 'settings.library.folderLost' : 'settings.library.error') | transloco }}
+          </p>
+        </ion-text>
+        } @else {
+        <p>{{ 'settings.library.listing' | transloco }}</p>
+        <ion-progress-bar type="indeterminate"></ion-progress-bar>
+        }
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  @if (folderError()) {
+  <ion-text color="danger" class="list-note">
+    <p>{{ 'onboarding.folder.error' | transloco }}</p>
+  </ion-text>
+  }
+  <ion-note class="list-note">
+    {{ (library.needsFolder ? 'settings.library.hintAndroid' : 'settings.library.hintIos') | transloco }}
+  </ion-note>
+</ion-content>

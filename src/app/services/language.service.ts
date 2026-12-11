@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Preferences } from '@capacitor/preferences';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { DEFAULT_LANG } from '../transloco-loader';
+
+import { SettingsService } from './settings.service';
 
 export interface LanguageOption {
   code: string;
@@ -54,15 +55,14 @@ export function matchLanguage(tag: string | null | undefined, available: readonl
   const [primary, ...rest] = normalized.toLowerCase().split('-');
   if (primary === 'zh') {
     const traditional =
-      rest.includes('hant') || (!rest.includes('hans') && rest.some((part) => TRADITIONAL_CHINESE_REGIONS.includes(part)));
+      rest.includes('hant') ||
+      (!rest.includes('hans') && rest.some((part) => TRADITIONAL_CHINESE_REGIONS.includes(part)));
     const code = traditional ? 'zh-Hant' : 'zh-Hans';
     return available.includes(code) ? code : null;
   }
   const target = LANGUAGE_ALIASES[primary] ?? primary;
   return available.find((code) => code.toLowerCase() === target) ?? null;
 }
-
-const LANG_SETTING_KEY = 'lang';
 
 /**
  * Picks the app language on startup (saved setting, then device language, then
@@ -71,6 +71,7 @@ const LANG_SETTING_KEY = 'lang';
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly transloco = inject(TranslocoService);
+  private readonly settings = inject(SettingsService);
   private readonly _current = signal<string>(DEFAULT_LANG);
 
   /** The active language code. */
@@ -120,20 +121,18 @@ export class LanguageService {
   }
 
   private availableLangs(): string[] {
-    return this.transloco
-      .getAvailableLangs()
-      .map((lang) => (typeof lang === 'string' ? lang : lang.id));
+    return this.transloco.getAvailableLangs().map((lang) => (typeof lang === 'string' ? lang : lang.id));
   }
 
   private isAvailable(lang: string): boolean {
     return this.availableLangs().includes(lang);
   }
 
-  private async getLangSetting(): Promise<string | null> {
-    return (await Preferences.get({ key: LANG_SETTING_KEY })).value;
+  private getLangSetting(): Promise<string | null> {
+    return this.settings.getLanguage();
   }
 
   private setLangSetting(lang: string): Promise<void> {
-    return Preferences.set({ key: LANG_SETTING_KEY, value: lang });
+    return this.settings.setLanguage(lang);
   }
 }

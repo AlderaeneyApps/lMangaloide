@@ -9,7 +9,7 @@ const config: TranslocoGlobalConfig = {
     'de',
     'en',
     'es',
-    'fl',
+    'fi',
     'fr',
     'ja',
     'nb',

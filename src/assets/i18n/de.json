@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Startseite"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "readerMode": "Lesemodus",
+    "infiniteScroll": "Endloses Scrollen",
+    "paginated": "Seite für Seite",
+    "readingDirection": "Leserichtung",
+    "leftToRight": "Von links nach rechts",
+    "rightToLeft": "Von rechts nach links",
+    "library": {
+      "title": "Bibliothek",
+      "folder": "Comic-Ordner",
+      "noFolder": "Kein Ordner ausgewählt",
+      "changeFolder": "Anderen Ordner wählen",
+      "rescan": "Bibliothek neu scannen",
+      "confirmTitle": "Anderen Ordner wählen?",
+      "confirmMessage": "Deine Bibliothek und dein Lesefortschritt werden durch die Comics im gewählten Ordner ersetzt.",
+      "confirm": "Ordner wählen",
+      "listing": "Suche nach neuen Comics…",
+      "reading": "Neuer Comic {{current}} von {{total}} wird hinzugefügt",
+      "total": "Comics in deiner Bibliothek: {{count}}",
+      "changes": "Neu: {{added}} · Entfernt: {{removed}}",
+      "error": "Beim Suchen nach Comics ist etwas schiefgelaufen.",
+      "folderLost": "lMangaloide kann den Comic-Ordner nicht mehr öffnen. Wähle ihn erneut.",
+      "hintAndroid": "Nur Comics, die seit dem letzten Scan hinzugekommen sind, werden gelesen. Der Scan läuft weiter, während du die App benutzt.",
+      "hintIos": "Lege .cbz-Dateien im Ordner lMangaloide in der Dateien-App ab und scanne erneut. Der Scan läuft weiter, während du die App benutzt."
+    }
+  },
+  "common": {
+    "next": "Weiter",
+    "back": "Zurück",
+    "start": "Los geht's",
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen"
+  },
+  "onboarding": {
+    "step": "Schritt {{current}} von {{total}}",
+    "preferences": {
+      "title": "Willkommen bei lMangaloide",
+      "description": "Wähle deine Sprache und wie du lesen möchtest. Du kannst das später in den Einstellungen ändern."
+    },
+    "folder": {
+      "title": "Dein Comic-Ordner",
+      "description": "Wähle den Ordner, in dem du deine .cbz-Comics aufbewahrst, oder erstelle einen neuen. lMangaloide sucht darin und in allen Unterordnern nach Comics.",
+      "choose": "Ordner wählen",
+      "change": "Anderen Ordner wählen",
+      "error": "Der Ordner konnte nicht geöffnet werden. Bitte versuche es erneut."
+    },
+    "scan": {
+      "title": "Deine Bibliothek",
+      "listing": "Comics werden gesucht …",
+      "reading": "Comic {{current}} von {{total}} wird gelesen",
+      "found": "Gefundene Comics: {{count}}",
+      "emptyIos": "Noch keine Comics. Kopiere deine .cbz-Dateien in den Ordner „lMangaloide“ in der Dateien-App.",
+      "emptyAndroid": "In diesem Ordner und seinen Unterordnern wurden keine .cbz-Comics gefunden.",
+      "error": "Beim Suchen nach Comics ist ein Fehler aufgetreten."
+    }
+  }
+}

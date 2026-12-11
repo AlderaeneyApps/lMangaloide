@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { inject, isDevMode, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
@@ -7,13 +9,13 @@ import {
   PreloadAllModules,
 } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
+import { provideTransloco } from '@jsverse/transloco';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { provideHttpClient } from '@angular/common/http';
-import { isDevMode } from '@angular/core';
-import { TranslocoHttpLoader } from './app/transloco-loader';
-import { provideTransloco } from '@jsverse/transloco';
+import { DatabaseService } from './app/services/database.service';
+import { SettingsService } from './app/services/settings.service';
+import { DEFAULT_LANG, TranslocoHttpLoader } from './app/transloco-loader';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -21,6 +23,15 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(),
+    provideAppInitializer(() => {
+      const database = inject(DatabaseService);
+      const settings = inject(SettingsService);
+      // The app still opens if this fails; the default settings are used.
+      return database
+        .init()
+        .then(() => settings.load())
+        .catch((error: unknown) => console.error('Could not open the database', error));
+    }),
     provideTransloco({
       config: {
         availableLangs: [
@@ -30,7 +41,7 @@ bootstrapApplication(AppComponent, {
           'de',
           'en',
           'es',
-          'fl',
+          'fi',
           'fr',
           'ja',
           'nb',
@@ -42,7 +53,7 @@ bootstrapApplication(AppComponent, {
           'zh-Hans',
           'zh-Hant',
         ],
-        defaultLang: 'bg',
+        defaultLang: DEFAULT_LANG,
         // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),

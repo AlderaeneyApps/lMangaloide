@@ -1,0 +1,47 @@
+.intro {
+  padding: 24px 20px 0;
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+    line-height: 1.4;
+  }
+}
+
+.actions {
+  padding: 16px 20px;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 20px;
+  text-align: center;
+
+  ion-progress-bar {
+    width: 100%;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.status-icon {
+  font-size: 56px;
+}
+
+.file-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

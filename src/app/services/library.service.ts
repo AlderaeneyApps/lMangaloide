@@ -1,0 +1,183 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+
+import { COMIC_LIBRARY } from '../native/comic-library';
+
+import { ComicsService } from './comics.service';
+import { SettingsService } from './settings.service';
+
+/** Where a library scan is. */
+export type ScanState =
+  | { phase: 'idle' }
+  /** Walking the folders for .cbz files. */
+  | { phase: 'listing' }
+  /** Reading each new comic's first page and saving it; `current` counts from 1. */
+  | { phase: 'reading'; current: number; total: number; name: string }
+  /** `total` comics are in the library, `added` of them new; `removed` are no longer there. */
+  | { phase: 'done'; total: number; added: number; removed: number }
+  | { phase: 'error'; code?: string };
+
+export interface ChosenFolder {
+  folder: string;
+  name: string;
+  /** Whether it differs from the previous folder, so the library was emptied. */
+  changed: boolean;
+}
+
+/**
+ * The comic library on the device: choosing its folder (Android) and scanning
+ * it into the database. On iOS the library is the app's folder in the Files app,
+ * so there is nothing to choose.
+ *
+ * A scan belongs to this service, not to a page, so it keeps going while the
+ * user moves around the app.
+ */
+@Injectable({ providedIn: 'root' })
+export class LibraryService {
+  private readonly plugin = inject(COMIC_LIBRARY);
+  private readonly comics = inject(ComicsService);
+  private readonly settings = inject(SettingsService);
+  private readonly _state = signal<ScanState>({ phase: 'idle' });
+  private scanning?: Promise<void>;
+  /** Bumped to make the running scan stop at its next step. */
+  private generation = 0;
+
+  /** Progress of the current or last scan. */
+  readonly state = this._state.asReadonly();
+
+  /** Android keeps the library in a folder the user chooses; iOS (and the web) don't. */
+  readonly needsFolder = Capacitor.getPlatform() === 'android';
+
+  /** Whether a scan is running. */
+  isScanning(): boolean {
+    const phase = this._state().phase;
+    return phase === 'listing' || phase === 'reading';
+  }
+
+  /**
+   * Opens the system folder picker and saves the choice. When it is a different
+   * folder, the running scan is stopped and every stored comic is forgotten,
+   * with its cover and progress, so the next scan rebuilds the library from the
+   * new folder. Null if the user backs out.
+   */
+  async chooseFolder(): Promise<ChosenFolder | null> {
+    const previous = this.settings.libraryFolder();
+    let picked: { folder: string; name: string };
+    try {
+      picked = await this.plugin.pickFolder({ current: previous ?? undefined });
+    } catch (error) {
+      if (errorCode(error) === 'CANCELLED') {
+        return null;
+      }
+      throw error;
+    }
+
+    const changed = picked.folder !== previous;
+    if (changed) {
+      await this.stopScan();
+      await this.settings.setLibraryFolder(picked.folder, picked.name);
+      await this.comics.removeAll();
+      this._state.set({ phase: 'idle' });
+    } else if (picked.name !== this.settings.libraryFolderName()) {
+      await this.settings.setLibraryFolder(picked.folder, picked.name);
+    }
+    return { ...picked, changed };
+  }
+
+  /**
+   * Brings the library up to date with its folder: new .cbz files are read
+   * (name, location, first page) and saved, comics already stored are only
+   * re-placed in library order, and those no longer there are forgotten.
+   * Progress is in `state`; a scan already running is joined rather than
+   * started again.
+   */
+  scan(): Promise<void> {
+    if (!this.scanning) {
+      const run: Promise<void> = this.runScan(this.generation).finally(() => {
+        if (this.scanning === run) {
+          this.scanning = undefined;
+        }
+      });
+      this.scanning = run;
+    }
+    return this.scanning;
+  }
+
+  /** Stops the running scan, if any, and waits for it to finish its current step. */
+  private async stopScan(): Promise<void> {
+    this.generation++;
+    await this.scanning;
+  }
+
+  private async runScan(generation: number): Promise<void> {
+    const stopped = () => generation !== this.generation;
+    try {
+      const folder = this.settings.libraryFolder() ?? undefined;
+      if (this.needsFolder && !folder) {
+        this._state.set({ phase: 'error', code: 'NO_FOLDER' });
+        return;
+      }
+
+      this._state.set({ phase: 'listing' });
+      const { comics: files } = await this.plugin.listComics({ folder });
+      const stored = new Map((await this.comics.getAll()).map((comic) => [comic.filePath, comic]));
+      if (stopped()) {
+        return;
+      }
+
+      const removed = await this.comics.removeAllExcept(new Set(files.map((file) => file.location)));
+
+      const places = files.map((file, position) => ({
+        fileName: file.name,
+        filePath: file.location,
+        relativePath: file.relativePath,
+        position,
+      }));
+      const moved = places.filter((place) => {
+        const comic = stored.get(place.filePath);
+        return (
+          comic !== undefined &&
+          (comic.position !== place.position ||
+            comic.relativePath !== place.relativePath ||
+            comic.fileName !== place.fileName)
+        );
+      });
+      await this.comics.updatePlaces(moved);
+
+      const added = places.filter((place) => !stored.has(place.filePath));
+      for (const [index, place] of added.entries()) {
+        if (stopped()) {
+          return;
+        }
+        this._state.set({ phase: 'reading', current: index + 1, total: added.length, name: place.fileName });
+        const coverImage = await this.readCover(place.filePath);
+        if (stopped()) {
+          return;
+        }
+        await this.comics.save({ ...place, coverImage });
+      }
+
+      this._state.set({ phase: 'done', total: files.length, added: added.length, removed });
+    } catch (error) {
+      if (stopped()) {
+        return;
+      }
+      console.error('Library scan failed', error);
+      this._state.set({ phase: 'error', code: errorCode(error) });
+    }
+  }
+
+  /** A damaged or image-less .cbz is still listed, just without a cover. */
+  private async readCover(location: string): Promise<string | null> {
+    try {
+      return (await this.plugin.getCover({ location })).image;
+    } catch (error) {
+      console.warn(`Could not read the first page of ${location}`, error);
+      return null;
+    }
+  }
+}
+
+function errorCode(error: unknown): string | undefined {
+  return typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : undefined;
+}

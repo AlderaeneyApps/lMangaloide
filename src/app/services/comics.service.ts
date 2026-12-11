@@ -1,0 +1,145 @@
+import { Injectable, inject } from '@angular/core';
+
+import type { Comic, ComicRow, NewComic } from '../models/comic.model';
+import { toComic } from '../models/comic.model';
+
+import { DatabaseService } from './database.service';
+
+const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;
+
+const SELECT_COMICS = `
+  SELECT c.id, c.file_name, c.file_path, c.relative_path, c.position, p.last_page, c.created_at, c.updated_at
+  FROM comics c
+  LEFT JOIN comic_reading_progress p ON p.comic_id = c.id`;
+
+/**
+ * The comics stored in the device's internal memory: their file, the picture
+ * of their first page and the last page viewed.
+ */
+@Injectable({ providedIn: 'root' })
+export class ComicsService {
+  private readonly db = inject(DatabaseService);
+
+  /** All comics, in library order. Covers are not included: load them with getCover(). */
+  async getAll(): Promise<Comic[]> {
+    const rows = await this.db.query<ComicRow>(`${SELECT_COMICS} ORDER BY c.position, c.id;`);
+    return rows.map(toComic);
+  }
+
+  async getById(id: number): Promise<Comic | null> {
+    const row = await this.db.queryOne<ComicRow>(`${SELECT_COMICS} WHERE c.id = ?;`, [id]);
+    return row ? toComic(row) : null;
+  }
+
+  async getByPath(filePath: string): Promise<Comic | null> {
+    const row = await this.db.queryOne<ComicRow>(`${SELECT_COMICS} WHERE c.file_path = ?;`, [filePath]);
+    return row ? toComic(row) : null;
+  }
+
+  /** The picture of the comic's first page as a data URL, or null if there is none yet. */
+  async getCover(comicId: number): Promise<string | null> {
+    const row = await this.db.queryOne<{ image: string }>('SELECT image FROM comic_covers WHERE comic_id = ?;', [
+      comicId,
+    ]);
+    return row?.image ?? null;
+  }
+
+  /**
+   * Updates the name and place in the library of comics already registered,
+   * in one transaction. Their cover and reading progress are kept.
+   */
+  async updatePlaces(
+    comics: readonly Required<Pick<NewComic, 'fileName' | 'filePath' | 'relativePath' | 'position'>>[],
+  ): Promise<void> {
+    if (comics.length === 0) {
+      return;
+    }
+    await this.db.runAll(
+      comics.map((comic) => ({
+        statement: `UPDATE comics SET file_name = ?, relative_path = ?, position = ?, updated_at = ${NOW}
+          WHERE file_path = ?;`,
+        values: [comic.fileName, comic.relativePath, comic.position, comic.filePath],
+      })),
+    );
+  }
+
+  /**
+   * Registers a comic, or updates its name, place in the library (and cover, if
+   * given) when a comic with the same path is already registered. Its reading
+   * progress is kept.
+   */
+  async save(comic: NewComic): Promise<Comic> {
+    const comicId = `(SELECT id FROM comics WHERE file_path = ?)`;
+    const statements = [
+      {
+        statement: `INSERT INTO comics (file_name, file_path, relative_path, position) VALUES (?, ?, ?, ?)
+          ON CONFLICT (file_path) DO UPDATE SET file_name = excluded.file_name,
+            relative_path = excluded.relative_path, position = excluded.position, updated_at = ${NOW};`,
+        values: [comic.fileName, comic.filePath, comic.relativePath ?? comic.fileName, comic.position ?? 0],
+      },
+      {
+        statement: `INSERT OR IGNORE INTO comic_reading_progress (comic_id) VALUES (${comicId});`,
+        values: [comic.filePath],
+      },
+    ];
+    if (comic.coverImage) {
+      statements.push({
+        statement: `INSERT INTO comic_covers (comic_id, image) VALUES (${comicId}, ?)
+          ON CONFLICT (comic_id) DO UPDATE SET image = excluded.image, updated_at = ${NOW};`,
+        values: [comic.filePath, comic.coverImage],
+      });
+    }
+    await this.db.runAll(statements);
+
+    const saved = await this.getByPath(comic.filePath);
+    if (!saved) {
+      throw new Error(`Comic was not saved: ${comic.filePath}`);
+    }
+    return saved;
+  }
+
+  /** Sets the picture of the comic's first page (a data URL). */
+  async setCover(comicId: number, image: string): Promise<void> {
+    await this.db.run(
+      `INSERT INTO comic_covers (comic_id, image) VALUES (?, ?)
+       ON CONFLICT (comic_id) DO UPDATE SET image = excluded.image, updated_at = ${NOW};`,
+      [comicId, image],
+    );
+  }
+
+  /** Remembers the last page viewed (zero-based) so reading can resume there. */
+  async setLastViewedPage(comicId: number, page: number): Promise<void> {
+    if (!Number.isInteger(page) || page < 0) {
+      throw new RangeError(`Invalid page: ${page}`);
+    }
+    await this.db.run(
+      `INSERT INTO comic_reading_progress (comic_id, last_page) VALUES (?, ?)
+       ON CONFLICT (comic_id) DO UPDATE SET last_page = excluded.last_page, updated_at = ${NOW};`,
+      [comicId, page],
+    );
+  }
+
+  /**
+   * Forgets every comic whose location isn't in `locations` (files that were
+   * deleted or moved out of the library), with their covers and progress.
+   * Returns how many were removed.
+   */
+  async removeAllExcept(locations: ReadonlySet<string>): Promise<number> {
+    const rows = await this.db.query<{ id: number; file_path: string }>('SELECT id, file_path FROM comics;');
+    const missing = rows.filter((row) => !locations.has(row.file_path));
+    if (missing.length > 0) {
+      await this.db.runAll(missing.map((row) => ({ statement: 'DELETE FROM comics WHERE id = ?;', values: [row.id] })));
+    }
+    return missing.length;
+  }
+
+  /** Forgets every comic, with their covers and progress, e.g. when the library moves to another folder. */
+  async removeAll(): Promise<void> {
+    await this.db.run('DELETE FROM comics;');
+  }
+
+  /** Forgets a comic, its cover and its progress. The file itself is not deleted. */
+  async remove(comicId: number): Promise<void> {
+    await this.db.run('DELETE FROM comics WHERE id = ?;', [comicId]);
+  }
+}

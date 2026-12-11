@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Inici"
+  },
+  "settings": {
+    "title": "Configuració",
+    "language": "Idioma",
+    "readerMode": "Mode de lectura",
+    "infiniteScroll": "Desplaçament infinit",
+    "paginated": "Pàgina a pàgina",
+    "readingDirection": "Direcció de les pàgines",
+    "leftToRight": "D'esquerra a dreta",
+    "rightToLeft": "De dreta a esquerra",
+    "library": {
+      "title": "Biblioteca",
+      "folder": "Carpeta de còmics",
+      "noFolder": "No s'ha triat cap carpeta",
+      "changeFolder": "Tria una altra carpeta",
+      "rescan": "Torna a escanejar la biblioteca",
+      "confirmTitle": "Vols triar una altra carpeta?",
+      "confirmMessage": "La teva biblioteca i el progrés de lectura se substituiran pels còmics de la carpeta que triïs.",
+      "confirm": "Tria la carpeta",
+      "listing": "S'estan cercant còmics nous…",
+      "reading": "S'està afegint el còmic nou {{current}} de {{total}}",
+      "total": "Còmics a la biblioteca: {{count}}",
+      "changes": "Nous: {{added}} · Eliminats: {{removed}}",
+      "error": "Alguna cosa ha fallat en cercar còmics.",
+      "folderLost": "lMangaloide ja no pot obrir la carpeta de còmics. Torna-la a triar.",
+      "hintAndroid": "Només es llegeixen els còmics afegits des de l'últim escaneig. L'escaneig continua mentre utilitzes l'aplicació.",
+      "hintIos": "Afegeix fitxers .cbz a la carpeta lMangaloide de l'app Fitxers i torna a escanejar. L'escaneig continua mentre utilitzes l'aplicació."
+    }
+  },
+  "common": {
+    "next": "Següent",
+    "back": "Enrere",
+    "start": "Començar",
+    "retry": "Torna-ho a provar",
+    "cancel": "Cancel·la"
+  },
+  "onboarding": {
+    "step": "Pas {{current}} de {{total}}",
+    "preferences": {
+      "title": "Benvingut a lMangaloide",
+      "description": "Tria el teu idioma i com prefereixes llegir. Ho pots canviar més endavant a Configuració."
+    },
+    "folder": {
+      "title": "La teva carpeta de còmics",
+      "description": "Tria la carpeta on guardes els teus còmics .cbz o crea'n una de nova. lMangaloide hi buscarà còmics, i també a totes les seves subcarpetes.",
+      "choose": "Tria una carpeta",
+      "change": "Tria una altra carpeta",
+      "error": "No s'ha pogut obrir la carpeta. Torna-ho a provar."
+    },
+    "scan": {
+      "title": "La teva biblioteca",
+      "listing": "S'estan cercant còmics…",
+      "reading": "S'està llegint el còmic {{current}} de {{total}}",
+      "found": "Còmics trobats: {{count}}",
+      "emptyIos": "Encara no hi ha còmics. Copia els teus fitxers .cbz a la carpeta lMangaloide de l'app Fitxers.",
+      "emptyAndroid": "No s'ha trobat cap còmic .cbz en aquesta carpeta ni en les seves subcarpetes.",
+      "error": "Alguna cosa ha fallat en cercar còmics."
+    }
+  }
+}

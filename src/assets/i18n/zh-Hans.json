@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "首页"
+  },
+  "settings": {
+    "title": "设置",
+    "language": "语言",
+    "readerMode": "阅读模式",
+    "infiniteScroll": "无限滚动",
+    "paginated": "逐页阅读",
+    "readingDirection": "翻页方向",
+    "leftToRight": "从左到右",
+    "rightToLeft": "从右到左",
+    "library": {
+      "title": "书库",
+      "folder": "漫画文件夹",
+      "noFolder": "未选择文件夹",
+      "changeFolder": "选择其他文件夹",
+      "rescan": "重新扫描书库",
+      "confirmTitle": "选择其他文件夹？",
+      "confirmMessage": "你的书库和阅读进度将被所选文件夹中的漫画替换。",
+      "confirm": "选择文件夹",
+      "listing": "正在查找新漫画…",
+      "reading": "正在添加新漫画 {{current}} / {{total}}",
+      "total": "书库中的漫画：{{count}}",
+      "changes": "新增：{{added}} · 移除：{{removed}}",
+      "error": "查找漫画时出错。",
+      "folderLost": "lMangaloide 无法再打开漫画文件夹。请重新选择。",
+      "hintAndroid": "只读取上次扫描后新增的漫画。使用应用时扫描会继续进行。",
+      "hintIos": "将 .cbz 文件添加到“文件”App 中的 lMangaloide 文件夹，然后重新扫描。使用应用时扫描会继续进行。"
+    }
+  },
+  "common": {
+    "next": "下一步",
+    "back": "返回",
+    "start": "开始",
+    "retry": "重试",
+    "cancel": "取消"
+  },
+  "onboarding": {
+    "step": "第 {{current}} 步，共 {{total}} 步",
+    "preferences": {
+      "title": "欢迎使用 lMangaloide",
+      "description": "选择语言和阅读方式。之后可以在设置中更改。"
+    },
+    "folder": {
+      "title": "漫画文件夹",
+      "description": "选择存放 .cbz 漫画的文件夹，或新建一个。lMangaloide 会在其中及所有子文件夹中查找漫画。",
+      "choose": "选择文件夹",
+      "change": "选择其他文件夹",
+      "error": "无法打开该文件夹，请重试。"
+    },
+    "scan": {
+      "title": "你的书库",
+      "listing": "正在查找漫画…",
+      "reading": "正在读取第 {{current}} 本，共 {{total}} 本",
+      "found": "找到的漫画：{{count}}",
+      "emptyIos": "还没有漫画。请将 .cbz 文件复制到“文件”App 中的 lMangaloide 文件夹。",
+      "emptyAndroid": "在此文件夹及其子文件夹中未找到 .cbz 漫画。",
+      "error": "查找漫画时出错。"
+    }
+  }
+}

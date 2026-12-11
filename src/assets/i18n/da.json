@@ -1,1 +1,63 @@
-{}
+{
+  "home": {
+    "title": "Hjem"
+  },
+  "settings": {
+    "title": "Indstillinger",
+    "language": "Sprog",
+    "readerMode": "Læsetilstand",
+    "infiniteScroll": "Uendelig rulning",
+    "paginated": "Side for side",
+    "readingDirection": "Læseretning",
+    "leftToRight": "Fra venstre mod højre",
+    "rightToLeft": "Fra højre mod venstre",
+    "library": {
+      "title": "Bibliotek",
+      "folder": "Tegneseriemappe",
+      "noFolder": "Ingen mappe valgt",
+      "changeFolder": "Vælg en anden mappe",
+      "rescan": "Scan biblioteket igen",
+      "confirmTitle": "Vælg en anden mappe?",
+      "confirmMessage": "Dit bibliotek og din læsefremgang erstattes af tegneserierne i den mappe, du vælger.",
+      "confirm": "Vælg mappe",
+      "listing": "Leder efter nye tegneserier…",
+      "reading": "Tilføjer ny tegneserie {{current}} af {{total}}",
+      "total": "Tegneserier i dit bibliotek: {{count}}",
+      "changes": "Nye: {{added}} · Fjernet: {{removed}}",
+      "error": "Noget gik galt under søgningen efter tegneserier.",
+      "folderLost": "lMangaloide kan ikke længere åbne tegneseriemappen. Vælg den igen.",
+      "hintAndroid": "Kun tegneserier tilføjet siden sidste scanning læses. Scanningen fortsætter, mens du bruger appen.",
+      "hintIos": "Føj .cbz-filer til mappen lMangaloide i appen Filer, og scan igen. Scanningen fortsætter, mens du bruger appen."
+    }
+  },
+  "common": {
+    "next": "Næste",
+    "back": "Tilbage",
+    "start": "Start",
+    "retry": "Prøv igen",
+    "cancel": "Annuller"
+  },
+  "onboarding": {
+    "step": "Trin {{current}} af {{total}}",
+    "preferences": {
+      "title": "Velkommen til lMangaloide",
+      "description": "Vælg dit sprog, og hvordan du vil læse. Du kan ændre det senere under Indstillinger."
+    },
+    "folder": {
+      "title": "Din tegneseriemappe",
+      "description": "Vælg den mappe, hvor du gemmer dine .cbz-tegneserier, eller opret en ny. lMangaloide leder efter tegneserier i den og i alle dens undermapper.",
+      "choose": "Vælg mappe",
+      "change": "Vælg en anden mappe",
+      "error": "Mappen kunne ikke åbnes. Prøv igen."
+    },
+    "scan": {
+      "title": "Dit bibliotek",
+      "listing": "Leder efter tegneserier …",
+      "reading": "Læser tegneserie {{current}} af {{total}}",
+      "found": "Fundne tegneserier: {{count}}",
+      "emptyIos": "Ingen tegneserier endnu. Kopiér dine .cbz-filer til mappen lMangaloide i appen Arkiver.",
+      "emptyAndroid": "Der blev ikke fundet nogen .cbz-tegneserier i denne mappe eller dens undermapper.",
+      "error": "Noget gik galt under søgningen efter tegneserier."
+    }
+  }
+}

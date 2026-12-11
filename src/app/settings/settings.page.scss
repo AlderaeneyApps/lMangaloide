@@ -1,0 +1,25 @@
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-note {
+  display: block;
+  margin: 0 32px 24px;
+  font-size: 0.85rem;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
