@@ -1,8 +1,8 @@
 {
   "name": "lMangaloide",
   "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "author": "Alderaeney",
+  "homepage": "https://github.com/AlderaeneyApps/lMangaloide",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -16,7 +16,12 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "copy:sql:wasm": "copyfiles -u 3 node_modules/sql.js/dist/sql-wasm.wasm src/assets",
+    "remove:sql:wasm": "rimraf src/assets/sql-wasm.wasm",
+    "ionic:ios": "npm run remove:sql:wasm && ionic capacitor build ios",
+    "ionic:android": "npm run remove:sql:wasm && ionic capacitor build android",
+    "fix-xcode": "sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer"
   },
   "private": true,
   "dependencies": {
@@ -26,12 +31,16 @@
     "@angular/forms": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
+    "@capacitor/android": "^9.1.1",
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.1.1",
     "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "^9.1.1",
     "@capacitor/keyboard": "9.0.0",
+    "@capacitor/preferences": "^9.0.2",
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
+    "@jsverse/transloco": "^9.0.0-alpha.4",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
