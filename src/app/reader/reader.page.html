@@ -1,0 +1,85 @@
+<ion-content [fullscreen]="true" [scrollY]="false" class="reader">
+  @switch (status()) { @case ('loading') {
+  <div class="message"><ion-spinner color="light"></ion-spinner></div>
+  } @case ('ready') { @if (mode === ReaderMode.Paginated) {
+  <div
+    #pager
+    class="pager"
+    data-testid="pager"
+    [class.zoomed]="zoom() !== 1"
+    tabindex="0"
+    (pointerdown)="onPress($event)"
+    (pointerup)="onPagerRelease($event)"
+    (pointercancel)="onPressCancel()"
+    (keyup.enter)="toggleControls()"
+  >
+    <div class="zoom">
+      @if (pageUrls().get(page()); as url) {
+      <img [src]="url" [alt]="'reader.page' | transloco: { current: page() + 1, total: pageCount() }" />
+      } @else {
+      <ion-spinner color="light"></ion-spinner>
+      }
+    </div>
+  </div>
+  } @else {
+  <div
+    #scroller
+    class="scroller"
+    data-testid="scroller"
+    tabindex="0"
+    [class.zoomed]="zoom() !== 1"
+    (scroll)="onScroll()"
+    (pointerdown)="onPress($event)"
+    (pointerup)="onScrollerRelease($event)"
+    (pointercancel)="onPressCancel()"
+    (keyup.enter)="toggleControls()"
+  >
+    <div class="strip">
+    @for (index of pageIndexes(); track index) {
+    <div class="page" [attr.data-index]="index">
+      @if (pageUrls().get(index); as url) {
+      <img
+        [src]="url"
+        [alt]="'reader.page' | transloco: { current: index + 1, total: pageCount() }"
+        (load)="onPageLoaded($event)"
+      />
+      }
+    </div>
+    }
+    </div>
+  </div>
+  } } @default {
+  <div class="message" data-testid="reader-error">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <p>{{ (status() === 'empty' ? 'reader.empty' : 'reader.error') | transloco }}</p>
+  </div>
+  } }
+
+  <div class="controls top" [class.hidden]="!controlsVisible() && status() === 'ready'">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button defaultHref="/tabs/home" [text]="''"></ion-back-button>
+      </ion-buttons>
+      <ion-title>{{ title() }}</ion-title>
+    </ion-toolbar>
+  </div>
+
+  @if (status() === 'ready') {
+  <div class="controls bottom" [class.hidden]="!controlsVisible()">
+    <ion-toolbar>
+      <div class="slider" [attr.dir]="sliderDirection()">
+        <ion-range
+          [min]="1"
+          [max]="pageCount()"
+          [step]="1"
+          [value]="page() + 1"
+          [disabled]="pageCount() < 2"
+          [attr.aria-label]="'reader.page' | transloco: { current: page() + 1, total: pageCount() }"
+          (ionChange)="onSlider($event)"
+        ></ion-range>
+      </div>
+      <span class="page-number" slot="end" data-testid="page-number">{{ page() + 1 }} / {{ pageCount() }}</span>
+    </ion-toolbar>
+  </div>
+  }
+</ion-content>

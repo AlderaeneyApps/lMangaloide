@@ -59,5 +59,10 @@
       "emptyAndroid": "No s'ha trobat cap còmic .cbz en aquesta carpeta ni en les seves subcarpetes.",
       "error": "Alguna cosa ha fallat en cercar còmics."
     }
+  },
+  "reader": {
+    "page": "Pàgina {{current}} de {{total}}",
+    "error": "No s'ha pogut obrir aquest còmic. Potser s'ha mogut o eliminat; prova de tornar a escanejar la biblioteca.",
+    "empty": "Aquest còmic no té pàgines."
   }
 }

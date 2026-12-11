@@ -29,6 +29,18 @@ export interface ComicLibraryPlugin {
   listComics(options: { folder?: string }): Promise<{ comics: ComicFile[] }>;
   /** The comic's first page as a JPEG data URL at most `maxWidth` wide (default 400), or null. */
   getCover(options: { location: string; maxWidth?: number }): Promise<{ image: string | null }>;
+  /**
+   * Opens a comic for reading and returns its number of pages, in natural name
+   * order. One comic is open at a time: opening another closes the first.
+   */
+  openComic(options: { location: string }): Promise<{ pageCount: number }>;
+  /**
+   * The file path of a page (zero-based), copied out of the archive on first
+   * use. Load it with `Capacitor.convertFileSrc()`. Opens the comic if needed.
+   */
+  getPage(options: { location: string; index: number }): Promise<{ path: string }>;
+  /** Closes the comic and deletes its copied pages. */
+  closeComic(options: { location: string }): Promise<void>;
 }
 
 export const ComicLibrary = registerPlugin<ComicLibraryPlugin>('ComicLibrary', {

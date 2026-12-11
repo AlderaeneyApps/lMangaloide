@@ -59,5 +59,10 @@
       "emptyAndroid": "Aucune BD .cbz n'a été trouvée dans ce dossier ni dans ses sous-dossiers.",
       "error": "Une erreur s'est produite lors de la recherche de BD."
     }
+  },
+  "reader": {
+    "page": "Page {{current}} sur {{total}}",
+    "error": "Impossible d'ouvrir cette BD. Elle a peut-être été déplacée ou supprimée ; réanalysez la bibliothèque.",
+    "empty": "Cette BD n'a aucune page."
   }
 }

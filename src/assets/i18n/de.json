@@ -59,5 +59,10 @@
       "emptyAndroid": "In diesem Ordner und seinen Unterordnern wurden keine .cbz-Comics gefunden.",
       "error": "Beim Suchen nach Comics ist ein Fehler aufgetreten."
     }
+  },
+  "reader": {
+    "page": "Seite {{current}} von {{total}}",
+    "error": "Dieser Comic konnte nicht geöffnet werden. Vielleicht wurde er verschoben oder gelöscht; scanne die Bibliothek neu.",
+    "empty": "Dieser Comic hat keine Seiten."
   }
 }

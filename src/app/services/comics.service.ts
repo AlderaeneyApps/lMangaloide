@@ -44,6 +44,23 @@ export class ComicsService {
     return row?.image ?? null;
   }
 
+  /** The first-page pictures of the given comics, by comic id. Comics without one are left out. */
+  async getCovers(comicIds: readonly number[]): Promise<Map<number, string>> {
+    const covers = new Map<number, string>();
+    // Stay well under SQLite's limit on the number of ? in one statement.
+    for (let start = 0; start < comicIds.length; start += 500) {
+      const ids = comicIds.slice(start, start + 500);
+      const rows = await this.db.query<{ comic_id: number; image: string }>(
+        `SELECT comic_id, image FROM comic_covers WHERE comic_id IN (${ids.map(() => '?').join(', ')});`,
+        ids,
+      );
+      for (const row of rows) {
+        covers.set(row.comic_id, row.image);
+      }
+    }
+    return covers;
+  }
+
   /**
    * Updates the name and place in the library of comics already registered,
    * in one transaction. Their cover and reading progress are kept.

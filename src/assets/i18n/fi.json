@@ -59,5 +59,10 @@
       "emptyAndroid": "Tästä kansiosta tai sen alikansioista ei löytynyt .cbz-sarjakuvia.",
       "error": "Sarjakuvien etsinnässä tapahtui virhe."
     }
+  },
+  "reader": {
+    "page": "Sivu {{current}}/{{total}}",
+    "error": "Sarjakuvaa ei voitu avata. Se on ehkä siirretty tai poistettu; skannaa kirjasto uudelleen.",
+    "empty": "Sarjakuvassa ei ole sivuja."
   }
 }

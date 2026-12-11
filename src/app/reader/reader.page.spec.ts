@@ -1,0 +1,267 @@
+import { signal } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Platform } from '@ionic/angular';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+
+import type { Comic } from '../models/comic.model';
+import { ReaderMode, ReadingDirection } from '../models/settings.model';
+import { COMIC_LIBRARY } from '../native/comic-library';
+import { ComicsService } from '../services/comics.service';
+import { SettingsService } from '../services/settings.service';
+
+import { DOUBLE_TAP_MS } from './gestures';
+import { ReaderPage } from './reader.page';
+
+const comic: Comic = {
+  id: 7,
+  fileName: 'Berserk Vol 2.cbz',
+  filePath: 'loc:Berserk Vol 2.cbz',
+  relativePath: 'Berserk Vol 2.cbz',
+  position: 0,
+  lastViewedPage: 4,
+  createdAt: '',
+  updatedAt: '',
+};
+
+describe('ReaderPage', () => {
+  let fixture: ComponentFixture<ReaderPage>;
+  const plugin = {
+    openComic: vi.fn(async () => ({ pageCount: 10 })),
+    getPage: vi.fn(async ({ index }: { index: number }) => ({ path: `/cache/reader/${index}.jpg` })),
+    closeComic: vi.fn(async () => undefined),
+  };
+  const comics = {
+    getById: vi.fn(async (): Promise<Comic | null> => comic),
+    setLastViewedPage: vi.fn(async () => undefined),
+  };
+  const readingDirection = signal(ReadingDirection.RightToLeft);
+  const settings = { readerMode: signal(ReaderMode.Paginated), readingDirection };
+
+  async function create(mode: ReaderMode): Promise<void> {
+    settings.readerMode.set(mode);
+    await TestBed.configureTestingModule({
+      imports: [
+        ReaderPage,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: COMIC_LIBRARY, useValue: plugin },
+        { provide: ComicsService, useValue: comics },
+        { provide: SettingsService, useValue: settings },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ReaderPage);
+    fixture.componentRef.setInput('id', '7');
+    await settle();
+  }
+
+  async function settle(): Promise<void> {
+    for (let round = 0; round < 3; round++) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+    fixture.detectChanges();
+  }
+
+  const query = (testId: string): HTMLElement | null =>
+    fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+  const pageNumber = () => query('page-number')?.textContent?.trim();
+
+  /** Presses and lifts a finger on the reader, as pointer events, like a touch screen does. */
+  function press(testId: string, fromX: number, toX = fromX): void {
+    const element = query(testId)!;
+    Object.defineProperty(element, 'clientWidth', { value: 300, configurable: true });
+    element.dispatchEvent(new MouseEvent('pointerdown', { clientX: fromX, clientY: 200, bubbles: true }));
+    element.dispatchEvent(new MouseEvent('pointerup', { clientX: toX, clientY: 200, bubbles: true }));
+  }
+
+  const waitForDoubleTap = () => new Promise((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 20));
+
+  /** A single tap acts once the wait for a second tap is over. */
+  async function tap(x: number, testId = 'pager'): Promise<void> {
+    press(testId, x);
+    await waitForDoubleTap();
+    await settle();
+  }
+
+  async function doubleTap(x: number, testId = 'pager'): Promise<void> {
+    press(testId, x);
+    press(testId, x + 5);
+    await waitForDoubleTap();
+    await settle();
+  }
+
+  async function swipe(fromX: number, toX: number): Promise<void> {
+    press('pager', fromX, toX);
+    await settle();
+  }
+
+  const zoomOf = (testId: string) => query(testId)!.style.getPropertyValue('--zoom') || '1';
+  const bottom = () => fixture.nativeElement.querySelector('.controls.bottom') as HTMLElement;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    readingDirection.set(ReadingDirection.RightToLeft);
+    // jsdom has no IntersectionObserver; the scroll mode only needs it to exist.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  describe('page by page', () => {
+    it('opens at the last page viewed, with the pages around it ready', async () => {
+      await create(ReaderMode.Paginated);
+
+      expect(plugin.openComic).toHaveBeenCalledWith({ location: 'loc:Berserk Vol 2.cbz' });
+      expect(pageNumber()).toBe('5 / 10');
+      expect(query('pager')!.querySelector('img')!.getAttribute('src')).toBe('/cache/reader/4.jpg');
+      expect(plugin.getPage.mock.calls.map(([options]) => options.index).sort()).toEqual([2, 3, 4, 5, 6]);
+    });
+
+    it('turns forward with the left side when reading right to left', async () => {
+      await create(ReaderMode.Paginated);
+      await tap(20);
+      expect(pageNumber()).toBe('6 / 10');
+      await tap(280);
+      expect(pageNumber()).toBe('5 / 10');
+    });
+
+    it('turns forward with the right side when reading left to right', async () => {
+      readingDirection.set(ReadingDirection.LeftToRight);
+      await create(ReaderMode.Paginated);
+      await tap(280);
+      expect(pageNumber()).toBe('6 / 10');
+      await tap(20);
+      expect(pageNumber()).toBe('5 / 10');
+    });
+
+    it('shows and hides the controls with a tap in the middle', async () => {
+      await create(ReaderMode.Paginated);
+      expect(bottom().classList).not.toContain('hidden');
+      await tap(150);
+      expect(bottom().classList).toContain('hidden');
+      expect(pageNumber()).toBe('5 / 10');
+    });
+
+    it('zooms in with a double tap, without turning the page or hiding the controls', async () => {
+      await create(ReaderMode.Paginated);
+      await doubleTap(20);
+
+      expect(zoomOf('pager')).toBe('2.5');
+      expect(query('pager')!.classList).toContain('zoomed');
+      expect(pageNumber()).toBe('5 / 10');
+      expect(bottom().classList).not.toContain('hidden');
+
+      await doubleTap(150);
+      expect(zoomOf('pager')).toBe('1');
+      expect(query('pager')!.classList).not.toContain('zoomed');
+    });
+
+    it('pans instead of turning on a swipe while zoomed', async () => {
+      await create(ReaderMode.Paginated);
+      await swipe(250, 100);
+      expect(pageNumber()).toBe('4 / 10');
+
+      await doubleTap(150);
+      await swipe(250, 100);
+      expect(pageNumber()).toBe('4 / 10');
+    });
+
+    it("leaves a swipe from the left edge to iOS's back gesture", async () => {
+      await create(ReaderMode.Paginated);
+      const platform = TestBed.inject(Platform);
+      const isIos = vi.spyOn(platform, 'is').mockImplementation((name) => name === 'ios');
+
+      await swipe(10, 200);
+      expect(pageNumber()).toBe('5 / 10');
+      await swipe(100, 290);
+      expect(pageNumber()).toBe('6 / 10');
+
+      isIos.mockReturnValue(false);
+      await swipe(10, 200);
+      expect(pageNumber()).toBe('7 / 10');
+    });
+
+    it('shows the next page whole after turning while zoomed', async () => {
+      await create(ReaderMode.Paginated);
+      await doubleTap(150);
+      await tap(20);
+      expect(pageNumber()).toBe('6 / 10');
+      expect(zoomOf('pager')).toBe('1');
+    });
+
+    it('treats two taps far apart as two single taps', async () => {
+      await create(ReaderMode.Paginated);
+      press('pager', 20);
+      await tap(150);
+      expect(pageNumber()).toBe('6 / 10');
+      expect(bottom().classList).toContain('hidden');
+      expect(zoomOf('pager')).toBe('1');
+    });
+
+    it('saves the last page viewed when leaving, and closes the comic', async () => {
+      await create(ReaderMode.Paginated);
+      await tap(20);
+      await tap(20);
+
+      fixture.componentInstance.ionViewWillLeave();
+      await settle();
+
+      expect(comics.setLastViewedPage).toHaveBeenCalledWith(7, 6);
+      expect(plugin.closeComic).toHaveBeenCalledWith({ location: 'loc:Berserk Vol 2.cbz' });
+    });
+
+    it("doesn't save when the page didn't change", async () => {
+      await create(ReaderMode.Paginated);
+      fixture.componentInstance.ionViewWillLeave();
+      await settle();
+      expect(comics.setLastViewedPage).not.toHaveBeenCalled();
+    });
+
+    it('starts at the last page when the saved one is past the end', async () => {
+      comics.getById.mockResolvedValueOnce({ ...comic, lastViewedPage: 99 });
+      await create(ReaderMode.Paginated);
+      expect(pageNumber()).toBe('10 / 10');
+    });
+  });
+
+  describe('infinite scroll', () => {
+    it('lays out every page and opens at the last page viewed', async () => {
+      await create(ReaderMode.InfiniteScroll);
+      expect(query('scroller')!.querySelectorAll('.page')).toHaveLength(10);
+      expect(pageNumber()).toBe('5 / 10');
+    });
+
+    it('zooms the pages with a double tap and toggles the controls with a single one', async () => {
+      await create(ReaderMode.InfiniteScroll);
+      await doubleTap(150, 'scroller');
+      expect(zoomOf('scroller')).toBe('2.5');
+      expect(bottom().classList).not.toContain('hidden');
+
+      await tap(150, 'scroller');
+      expect(bottom().classList).toContain('hidden');
+
+      await doubleTap(150, 'scroller');
+      expect(zoomOf('scroller')).toBe('1');
+    });
+  });
+
+  it('explains when the comic cannot be opened', async () => {
+    plugin.openComic.mockRejectedValueOnce(new Error('gone'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await create(ReaderMode.Paginated);
+    expect(query('reader-error')).not.toBeNull();
+  });
+});

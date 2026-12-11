@@ -59,5 +59,10 @@
       "emptyAndroid": "Inga .cbz-serier hittades i den här mappen eller dess undermappar.",
       "error": "Något gick fel när serierna söktes."
     }
+  },
+  "reader": {
+    "page": "Sida {{current}} av {{total}}",
+    "error": "Serien kunde inte öppnas. Den kan ha flyttats eller tagits bort; skanna biblioteket igen.",
+    "empty": "Serien har inga sidor."
   }
 }

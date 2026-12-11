@@ -1,13 +1,35 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>{{ 'home.title' | transloco }}</ion-title>
+    <ion-title>{{ folderName() ?? ('home.title' | transloco) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">{{ 'home.title' | transloco }}</ion-title>
+      <ion-title size="large">{{ folderName() ?? ('home.title' | transloco) }}</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  @if (isEmpty()) {
+  <div class="empty" data-testid="library-empty">
+    <ion-icon name="library-outline" aria-hidden="true"></ion-icon>
+    <p>{{ (isIos ? 'onboarding.scan.emptyIos' : 'onboarding.scan.emptyAndroid') | transloco }}</p>
+  </div>
+  } @else {
+  <div class="grid" data-testid="library-grid">
+    @if (path().length > 0) {
+    <app-library-tile kind="back" [name]="'common.back' | transloco" data-testid="tile-back" (click)="up()" />
+    } @for (folder of contents().folders; track folder) {
+    <app-library-tile kind="folder" [name]="folder" data-testid="tile-folder" (click)="open(folder)" />
+    } @for (comic of contents().comics; track comic.id) {
+    <app-library-tile
+      [name]="comic.fileName"
+      [cover]="covers().get(comic.id) ?? null"
+      data-testid="tile-comic"
+      (click)="read(comic)"
+    />
+    }
+  </div>
+  }
 </ion-content>

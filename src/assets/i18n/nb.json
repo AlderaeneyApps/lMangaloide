@@ -59,5 +59,10 @@
       "emptyAndroid": "Fant ingen .cbz-tegneserier i denne mappen eller undermappene.",
       "error": "Noe gikk galt under søket etter tegneserier."
     }
+  },
+  "reader": {
+    "page": "Side {{current}} av {{total}}",
+    "error": "Tegneserien kunne ikke åpnes. Den kan være flyttet eller slettet; prøv å skanne biblioteket på nytt.",
+    "empty": "Tegneserien har ingen sider."
   }
 }

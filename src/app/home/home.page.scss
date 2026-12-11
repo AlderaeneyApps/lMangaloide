@@ -1,0 +1,39 @@
+// Phones: 2 columns. Tablets, told apart by their shorter side being at least
+// 600px (Android's sw600dp) so a phone on its side stays at 2: 4 columns, and
+// 6 on big tablets or tablets on their side.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  padding: 16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 24px;
+    padding: 24px max(24px, env(safe-area-inset-right)) 32px max(24px, env(safe-area-inset-left));
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 720px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  margin: 64px auto 0;
+  padding: 0 24px;
+  color: var(--ion-color-medium);
+  text-align: center;
+
+  ion-icon {
+    font-size: 64px;
+  }
+}

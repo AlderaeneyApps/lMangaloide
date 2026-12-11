@@ -1,0 +1,156 @@
+.reader {
+  --background: #000;
+  color: #fff;
+}
+
+.pager,
+.scroller,
+.message {
+  position: absolute;
+  inset: 0;
+}
+
+.pager,
+.scroller {
+  // Set by the reader on a double tap; the content grows and the box pans it.
+  --zoom: 1;
+  outline: none;
+  overflow: auto;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.pager {
+  // Unzoomed the page doesn't scroll, and a sideways swipe turns it.
+  touch-action: pan-y;
+
+  &.zoomed {
+    touch-action: pan-x pan-y;
+  }
+
+  .zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--zoom) * 100%);
+    height: calc(var(--zoom) * 100%);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+}
+
+.scroller {
+  // The reader keeps the screen in place itself as pages load (see onPageLoaded).
+  overflow-anchor: none;
+  touch-action: pan-y;
+
+  &.zoomed {
+    touch-action: pan-x pan-y;
+  }
+}
+
+// Zooming widens the whole strip; page heights follow their widths, so the
+// spot being read stays put.
+.strip {
+  width: calc(var(--zoom) * 100%);
+}
+
+.page {
+  // Placeholder the shape of a typical page until the image arrives; onPageLoaded relies on 2:3.
+  aspect-ratio: 2 / 3;
+  margin: 0 auto calc(var(--zoom) * 4px);
+  max-width: calc(var(--zoom) * 1000px);
+  background: #111;
+
+  &.loaded {
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 56px;
+  }
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+
+  ion-toolbar {
+    --background: rgba(0, 0, 0, 0.75);
+    --color: #fff;
+    --border-width: 0;
+  }
+
+  &.top {
+    top: 0;
+    padding-top: var(--ion-safe-area-top, 0);
+    background: rgba(0, 0, 0, 0.75);
+
+    &.hidden {
+      transform: translateY(-100%);
+    }
+  }
+
+  &.bottom {
+    bottom: 0;
+    padding-bottom: var(--ion-safe-area-bottom, 0);
+    background: rgba(0, 0, 0, 0.75);
+
+    &.hidden {
+      transform: translateY(100%);
+    }
+  }
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+ion-back-button {
+  --color: #fff;
+}
+
+.slider {
+  padding: 0 16px;
+}
+
+.page-number {
+  padding: 0 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

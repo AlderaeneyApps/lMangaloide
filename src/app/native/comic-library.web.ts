@@ -15,4 +15,16 @@ export class ComicLibraryWeb extends WebPlugin implements ComicLibraryPlugin {
   async getCover(): Promise<{ image: string | null }> {
     return { image: null };
   }
+
+  async openComic(): Promise<{ pageCount: number }> {
+    throw this.unavailable('Reading comics is only available on iOS and Android.');
+  }
+
+  async getPage(): Promise<{ path: string }> {
+    throw this.unavailable('Reading comics is only available on iOS and Android.');
+  }
+
+  async closeComic(): Promise<void> {
+    // Nothing is ever open in the browser.
+  }
 }

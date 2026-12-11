@@ -9,6 +9,11 @@ export const routes: Routes = [
     loadComponent: () => import('./onboarding/onboarding.page').then((m) => m.OnboardingPage),
   },
   {
+    path: 'reader/:id',
+    canMatch: [setupCompletedGuard],
+    loadComponent: () => import('./reader/reader.page').then((m) => m.ReaderPage),
+  },
+  {
     path: '',
     canMatch: [setupCompletedGuard],
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),

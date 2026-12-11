@@ -1,0 +1,10 @@
+<button type="button" class="tile" [class.comic]="kind() === 'comic'" [attr.data-kind]="kind()">
+  <span class="picture">
+    @if (kind() === 'comic' && cover()) {
+      <img [src]="cover()" alt="" loading="lazy" decoding="async" />
+    } @else {
+      <ion-icon [name]="icon()" aria-hidden="true"></ion-icon>
+    }
+  </span>
+  <span class="name">{{ label() }}</span>
+</button>

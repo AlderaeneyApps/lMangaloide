@@ -59,5 +59,10 @@
       "emptyAndroid": "No se han encontrado cómics .cbz en esta carpeta ni en sus subcarpetas.",
       "error": "Algo ha fallado al buscar cómics."
     }
+  },
+  "reader": {
+    "page": "Página {{current}} de {{total}}",
+    "error": "No se ha podido abrir este cómic. Puede que se haya movido o eliminado; prueba a volver a escanear la biblioteca.",
+    "empty": "Este cómic no tiene páginas."
   }
 }

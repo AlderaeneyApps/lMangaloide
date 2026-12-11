@@ -59,5 +59,10 @@
       "emptyAndroid": "Não foi encontrada banda desenhada .cbz nesta pasta nem nas suas subpastas.",
       "error": "Algo correu mal ao procurar banda desenhada."
     }
+  },
+  "reader": {
+    "page": "Página {{current}} de {{total}}",
+    "error": "Não foi possível abrir esta banda desenhada. Pode ter sido movida ou eliminada; analise a biblioteca novamente.",
+    "empty": "Esta banda desenhada não tem páginas."
   }
 }
