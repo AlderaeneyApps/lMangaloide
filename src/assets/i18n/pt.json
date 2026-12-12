@@ -26,6 +26,7 @@
       "reading": "A adicionar nova banda desenhada {{current}} de {{total}}",
       "total": "Bandas desenhadas na biblioteca: {{count}}",
       "changes": "Novas: {{added}} · Removidas: {{removed}}",
+      "damaged": "Ficheiros danificados ignorados: {{count}}",
       "error": "Ocorreu um erro ao procurar bandas desenhadas.",
       "folderLost": "O lMangaloide já não consegue abrir a pasta. Escolha-a novamente.",
       "hintAndroid": "Só são lidas as bandas desenhadas adicionadas desde a última análise. A análise continua enquanto usa a app.",

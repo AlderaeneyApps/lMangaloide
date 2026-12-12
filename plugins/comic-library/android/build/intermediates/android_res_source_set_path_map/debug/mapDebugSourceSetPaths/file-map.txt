@@ -1,0 +1,9 @@
+com.alderaeney.lmangaloide.comiclibrary.comic-library-pngs-0 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/generated/res/pngs/debug
+com.alderaeney.lmangaloide.comiclibrary.comic-library-updated_navigation_xml-1 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/generated/updated_navigation_xml/debug
+com.alderaeney.lmangaloide.comiclibrary.comic-library-mergeDebugResources-2 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.alderaeney.lmangaloide.comiclibrary.comic-library-mergeDebugResources-3 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.alderaeney.lmangaloide.comiclibrary.comic-library-debug-4 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/intermediates/merged_res/debug/mergeDebugResources
+com.alderaeney.lmangaloide.comiclibrary.comic-library-debug-5 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/build/intermediates/packaged_res/debug/packageDebugResources
+com.alderaeney.lmangaloide.comiclibrary.comic-library-debug-6 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/src/debug/res
+com.alderaeney.lmangaloide.comiclibrary.comic-library-main-7 /Users/link/Documents/projects/lMangaloide/plugins/comic-library/android/src/main/res
+gradleHome-0 /Users/link/.gradle

@@ -13,6 +13,7 @@ const file = (relativePath: string): ComicFile => ({
   name: relativePath.split('/').pop()!,
   location: `loc:${relativePath}`,
   relativePath,
+  version: 'v1',
 });
 
 const stored = (relativePath: string, position: number): Comic => ({
@@ -34,6 +35,10 @@ describe('LibraryService', () => {
     updatePlaces: vi.fn(async () => undefined),
     removeAllExcept: vi.fn(async () => 0),
     removeAll: vi.fn(async () => undefined),
+    getPathsWithoutCover: vi.fn(async () => new Set<string>()),
+    getBlacklist: vi.fn(async () => new Map<string, string>()),
+    addToBlacklist: vi.fn(async () => undefined),
+    removeFromBlacklist: vi.fn(async () => undefined),
   };
   const libraryFolder = signal<string | null>(null);
   const libraryFolderName = signal<string | null>(null);
@@ -79,7 +84,7 @@ describe('LibraryService', () => {
       expect.objectContaining({ position: 1, filePath: 'loc:A/Vol 2.cbz' }),
     );
     expect(comics.removeAllExcept).toHaveBeenCalledWith(new Set(['loc:A/Vol 1.cbz', 'loc:A/Vol 2.cbz']));
-    expect(service.state()).toEqual({ phase: 'done', total: 2, added: 2, removed: 0 });
+    expect(service.state()).toEqual({ phase: 'done', total: 2, added: 2, removed: 0, damaged: 0 });
   });
 
   it('only reads the comics that are new since the last scan', async () => {
@@ -100,7 +105,7 @@ describe('LibraryService', () => {
     expect(comics.updatePlaces).toHaveBeenCalledWith([
       { fileName: 'Vol 3.cbz', filePath: 'loc:A/Vol 3.cbz', relativePath: 'A/Vol 3.cbz', position: 2 },
     ]);
-    expect(service.state()).toEqual({ phase: 'done', total: 3, added: 1, removed: 1 });
+    expect(service.state()).toEqual({ phase: 'done', total: 3, added: 1, removed: 1, damaged: 0 });
   });
 
   it('keeps going when a comic has an unreadable cover', async () => {
@@ -111,7 +116,70 @@ describe('LibraryService', () => {
     await service.scan();
 
     expect(comics.save).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'loc:bad.cbz', coverImage: null }));
-    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 1, removed: 0 });
+    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 1, removed: 0, damaged: 0 });
+  });
+
+  const damage = (...paths: string[]) => {
+    plugin.getCover.mockImplementation(async ({ location }) => {
+      if (paths.includes(location)) {
+        throw Object.assign(new Error('not a zip'), { code: 'DAMAGED' });
+      }
+      return { image: `data:${location}` };
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  };
+
+  it('blacklists files that cannot be decompressed instead of saving them', async () => {
+    plugin.listComics.mockResolvedValue({ comics: [file('bad.cbz'), file('good.cbz')] });
+    damage('loc:bad.cbz');
+
+    await service.scan();
+
+    expect(comics.addToBlacklist).toHaveBeenCalledWith('loc:bad.cbz', 'v1');
+    expect(comics.save).toHaveBeenCalledTimes(1);
+    expect(comics.save).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'loc:good.cbz' }));
+    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 1, removed: 0, damaged: 1 });
+  });
+
+  it('does not read blacklisted files again', async () => {
+    plugin.listComics.mockResolvedValue({ comics: [file('bad.cbz'), file('good.cbz')] });
+    comics.getBlacklist.mockResolvedValueOnce(new Map([['loc:bad.cbz', 'v1']]));
+
+    await service.scan();
+
+    expect(plugin.getCover).toHaveBeenCalledTimes(1);
+    expect(plugin.getCover).toHaveBeenCalledWith({ location: 'loc:good.cbz' });
+    expect(comics.removeFromBlacklist).toHaveBeenCalledWith([]);
+    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 1, removed: 0, damaged: 1 });
+  });
+
+  it('gives a blacklisted file another chance once it is replaced, and forgets deleted ones', async () => {
+    plugin.listComics.mockResolvedValue({ comics: [{ ...file('fixed.cbz'), version: 'v2' }] });
+    comics.getBlacklist.mockResolvedValueOnce(
+      new Map([
+        ['loc:fixed.cbz', 'v1'],
+        ['loc:gone.cbz', 'v1'],
+      ]),
+    );
+
+    await service.scan();
+
+    expect(comics.removeFromBlacklist).toHaveBeenCalledWith(['loc:fixed.cbz', 'loc:gone.cbz']);
+    expect(comics.save).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'loc:fixed.cbz' }));
+    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 1, removed: 0, damaged: 0 });
+  });
+
+  it('checks comics already in the library that have no cover', async () => {
+    comics.getAll.mockResolvedValueOnce([stored('bad.cbz', 0), stored('good.cbz', 1)]);
+    comics.getPathsWithoutCover.mockResolvedValueOnce(new Set(['loc:bad.cbz']));
+    plugin.listComics.mockResolvedValue({ comics: [file('bad.cbz'), file('good.cbz')] });
+    damage('loc:bad.cbz');
+
+    await service.scan();
+
+    expect(plugin.getCover).toHaveBeenCalledTimes(1);
+    expect(comics.addToBlacklist).toHaveBeenCalledWith('loc:bad.cbz', 'v1');
+    expect(service.state()).toEqual({ phase: 'done', total: 1, added: 0, removed: 0, damaged: 1 });
   });
 
   it('reports a failed listing with its error code', async () => {

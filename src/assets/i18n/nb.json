@@ -26,6 +26,7 @@
       "reading": "Legger til ny tegneserie {{current}} av {{total}}",
       "total": "Tegneserier i biblioteket: {{count}}",
       "changes": "Nye: {{added}} · Fjernet: {{removed}}",
+      "damaged": "Skadede filer hoppet over: {{count}}",
       "error": "Noe gikk galt under søket etter tegneserier.",
       "folderLost": "lMangaloide kan ikke lenger åpne tegneseriemappen. Velg den på nytt.",
       "hintAndroid": "Bare tegneserier lagt til siden forrige skanning leses. Skanningen fortsetter mens du bruker appen.",

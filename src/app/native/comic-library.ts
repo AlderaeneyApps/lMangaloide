@@ -9,6 +9,8 @@ export interface ComicFile {
   location: string;
   /** Path inside the library folder, e.g. `Series/Vol 1.cbz`. */
   relativePath: string;
+  /** Changes when the file is replaced by another: its size and date. */
+  version: string;
 }
 
 /**
@@ -27,7 +29,10 @@ export interface ComicLibraryPlugin {
    * `folder` is the Android folder from pickFolder(); iOS ignores it.
    */
   listComics(options: { folder?: string }): Promise<{ comics: ComicFile[] }>;
-  /** The comic's first page as a JPEG data URL at most `maxWidth` wide (default 400), or null. */
+  /**
+   * The comic's first page as a JPEG data URL at most `maxWidth` wide (default 400), or
+   * null if it has no images. Rejects with code `DAMAGED` if the file can't be decompressed.
+   */
   getCover(options: { location: string; maxWidth?: number }): Promise<{ image: string | null }>;
   /**
    * Opens a comic for reading and returns its number of pages, in natural name

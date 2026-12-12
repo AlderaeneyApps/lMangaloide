@@ -26,6 +26,7 @@
       "reading": "Añadiendo cómic nuevo {{current}} de {{total}}",
       "total": "Cómics en tu biblioteca: {{count}}",
       "changes": "Nuevos: {{added}} · Eliminados: {{removed}}",
+      "damaged": "Archivos dañados omitidos: {{count}}",
       "error": "Algo ha fallado al buscar cómics.",
       "folderLost": "lMangaloide ya no puede abrir la carpeta de cómics. Vuelve a elegirla.",
       "hintAndroid": "Solo se leen los cómics añadidos desde el último escaneo. El escaneo continúa mientras usas la aplicación.",

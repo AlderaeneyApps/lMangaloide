@@ -26,6 +26,7 @@
       "reading": "Tilføjer ny tegneserie {{current}} af {{total}}",
       "total": "Tegneserier i dit bibliotek: {{count}}",
       "changes": "Nye: {{added}} · Fjernet: {{removed}}",
+      "damaged": "Beskadigede filer sprunget over: {{count}}",
       "error": "Noget gik galt under søgningen efter tegneserier.",
       "folderLost": "lMangaloide kan ikke længere åbne tegneseriemappen. Vælg den igen.",
       "hintAndroid": "Kun tegneserier tilføjet siden sidste scanning læses. Scanningen fortsætter, mens du bruger appen.",

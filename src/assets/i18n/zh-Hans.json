@@ -26,6 +26,7 @@
       "reading": "正在添加新漫画 {{current}} / {{total}}",
       "total": "书库中的漫画：{{count}}",
       "changes": "新增：{{added}} · 移除：{{removed}}",
+      "damaged": "已跳过的损坏文件：{{count}}",
       "error": "查找漫画时出错。",
       "folderLost": "lMangaloide 无法再打开漫画文件夹。请重新选择。",
       "hintAndroid": "只读取上次扫描后新增的漫画。使用应用时扫描会继续进行。",

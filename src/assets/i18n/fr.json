@@ -26,6 +26,7 @@
       "reading": "Ajout de la nouvelle BD {{current}} sur {{total}}",
       "total": "BD dans votre bibliothèque : {{count}}",
       "changes": "Nouvelles : {{added}} · Supprimées : {{removed}}",
+      "damaged": "Fichiers endommagés ignorés : {{count}}",
       "error": "Un problème est survenu lors de la recherche de BD.",
       "folderLost": "lMangaloide ne peut plus ouvrir le dossier de BD. Choisissez-le à nouveau.",
       "hintAndroid": "Seules les BD ajoutées depuis la dernière analyse sont lues. L'analyse continue pendant que vous utilisez l'app.",

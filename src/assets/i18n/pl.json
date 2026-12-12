@@ -26,6 +26,7 @@
       "reading": "Dodawanie nowego komiksu {{current}} z {{total}}",
       "total": "Komiksy w bibliotece: {{count}}",
       "changes": "Nowe: {{added}} · Usunięte: {{removed}}",
+      "damaged": "Pominięte uszkodzone pliki: {{count}}",
       "error": "Coś poszło nie tak podczas szukania komiksów.",
       "folderLost": "lMangaloide nie może już otworzyć folderu z komiksami. Wybierz go ponownie.",
       "hintAndroid": "Odczytywane są tylko komiksy dodane od ostatniego skanowania. Skanowanie trwa, gdy korzystasz z aplikacji.",

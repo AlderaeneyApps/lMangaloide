@@ -66,6 +66,11 @@
         <ion-note class="file-name">{{ state.name }}</ion-note>
         } @else if (done(); as state) {
         <p data-testid="scan-done">{{ 'settings.library.total' | transloco: { count: state.total } }}</p>
+        @if (state.damaged > 0) {
+        <ion-note data-testid="scan-damaged"
+          >{{ 'settings.library.damaged' | transloco: { count: state.damaged } }}</ion-note
+        >
+        }
         <ion-note
           >{{ 'settings.library.changes' | transloco: { added: state.added, removed: state.removed } }}</ion-note
         >

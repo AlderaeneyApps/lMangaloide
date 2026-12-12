@@ -65,6 +65,17 @@ export const MIGRATIONS: capSQLiteVersionUpgrade[] = [
       `CREATE INDEX IF NOT EXISTS comics_position ON comics (position);`,
     ],
   },
+  {
+    toVersion: 4,
+    statements: [
+      // Files that can't be decompressed: scans skip them while their version (size and date) is the same.
+      `CREATE TABLE IF NOT EXISTS comic_blacklist (
+        file_path TEXT PRIMARY KEY NOT NULL,
+        version TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT ${NOW}
+      );`,
+    ],
+  },
 ];
 
 /** The schema version the app expects: the newest migration's. */

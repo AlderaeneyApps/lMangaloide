@@ -26,6 +26,7 @@
       "reading": "Lägger till ny serie {{current}} av {{total}}",
       "total": "Serier i biblioteket: {{count}}",
       "changes": "Nya: {{added}} · Borttagna: {{removed}}",
+      "damaged": "Skadade filer som hoppades över: {{count}}",
       "error": "Något gick fel när serier söktes.",
       "folderLost": "lMangaloide kan inte längre öppna seriemappen. Välj den igen.",
       "hintAndroid": "Bara serier som lagts till sedan förra skanningen läses. Skanningen fortsätter medan du använder appen.",

@@ -26,6 +26,7 @@
       "reading": "正在加入新漫畫 {{current}} / {{total}}",
       "total": "書庫中的漫畫：{{count}}",
       "changes": "新增：{{added}} · 移除：{{removed}}",
+      "damaged": "已略過的損毀檔案：{{count}}",
       "error": "尋找漫畫時發生錯誤。",
       "folderLost": "lMangaloide 無法再開啟漫畫資料夾。請重新選擇。",
       "hintAndroid": "只讀取上次掃描後新增的漫畫。使用 App 時掃描會繼續進行。",

@@ -26,6 +26,7 @@
       "reading": "S'està afegint el còmic nou {{current}} de {{total}}",
       "total": "Còmics a la biblioteca: {{count}}",
       "changes": "Nous: {{added}} · Eliminats: {{removed}}",
+      "damaged": "Fitxers malmesos omesos: {{count}}",
       "error": "Alguna cosa ha fallat en cercar còmics.",
       "folderLost": "lMangaloide ja no pot obrir la carpeta de còmics. Torna-la a triar.",
       "hintAndroid": "Només es llegeixen els còmics afegits des de l'últim escaneig. L'escaneig continua mentre utilitzes l'aplicació.",

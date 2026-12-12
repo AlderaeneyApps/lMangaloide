@@ -208,7 +208,7 @@ describe('HomePage', () => {
     state.set({ phase: 'listing' });
     await settle();
     comics.getAll.mockResolvedValue([comic(1, 'Single.cbz'), comic(4, 'Manga/Akira.cbz')]);
-    state.set({ phase: 'done', total: 2, added: 0, removed: 3 });
+    state.set({ phase: 'done', total: 2, added: 0, removed: 3, damaged: 0 });
     await settle();
 
     expect(title()).toBe('Manga');

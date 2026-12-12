@@ -13,8 +13,11 @@ export type ScanState =
   | { phase: 'listing' }
   /** Reading each new comic's first page and saving it; `current` counts from 1. */
   | { phase: 'reading'; current: number; total: number; name: string }
-  /** `total` comics are in the library, `added` of them new; `removed` are no longer there. */
-  | { phase: 'done'; total: number; added: number; removed: number }
+  /**
+   * `total` comics are in the library, `added` of them new; `removed` are no longer
+   * there, and `damaged` files are left out because they can't be decompressed.
+   */
+  | { phase: 'done'; total: number; added: number; removed: number; damaged: number }
   | { phase: 'error'; code?: string };
 
 export interface ChosenFolder {
@@ -87,7 +90,9 @@ export class LibraryService {
   /**
    * Brings the library up to date with its folder: new .cbz files are read
    * (name, location, first page) and saved, comics already stored are only
-   * re-placed in library order, and those no longer there are forgotten.
+   * re-placed in library order, and those no longer there are forgotten. Files
+   * that can't be decompressed are blacklisted: left out of the library, and not
+   * read again unless the file changes.
    * Progress is in `state`; a scan already running is joined rather than
    * started again.
    */
@@ -119,11 +124,19 @@ export class LibraryService {
       }
 
       this._state.set({ phase: 'listing' });
-      const { comics: files } = await this.plugin.listComics({ folder });
+      const { comics: found } = await this.plugin.listComics({ folder });
       const stored = new Map((await this.comics.getAll()).map((comic) => [comic.filePath, comic]));
       if (stopped()) {
         return;
       }
+
+      const blacklist = await this.comics.getBlacklist();
+      const versions = new Map(found.map((file) => [file.location, file.version]));
+      // Deleted or replaced since they were found damaged.
+      const outdated = [...blacklist].filter(([path, version]) => versions.get(path) !== version).map(([path]) => path);
+      await this.comics.removeFromBlacklist(outdated);
+      outdated.forEach((path) => blacklist.delete(path));
+      const files = found.filter((file) => !blacklist.has(file.location));
 
       const removed = await this.comics.removeAllExcept(new Set(files.map((file) => file.location)));
 
@@ -144,20 +157,50 @@ export class LibraryService {
       });
       await this.comics.updatePlaces(moved);
 
+      let damaged = blacklist.size;
+      /** Reads and saves a comic, or blacklists it. Returns whether it is in the library. */
+      const read = async (place: (typeof places)[number]): Promise<boolean> => {
+        const cover = await this.readCover(place.filePath);
+        if (stopped()) {
+          return false;
+        }
+        if (cover === 'damaged') {
+          await this.comics.addToBlacklist(place.filePath, versions.get(place.filePath)!);
+          damaged++;
+          return false;
+        }
+        await this.comics.save({ ...place, coverImage: cover.image });
+        return true;
+      };
+
+      // Comics without a cover may be damaged files from before there was a blacklist, or
+      // ones that couldn't be read for a moment. Usually there are none.
+      const withoutCover = await this.comics.getPathsWithoutCover();
+      for (const place of places) {
+        if (stopped()) {
+          return;
+        }
+        if (stored.has(place.filePath) && withoutCover.has(place.filePath)) {
+          await read(place);
+        }
+      }
+
       const added = places.filter((place) => !stored.has(place.filePath));
+      let addedCount = 0;
       for (const [index, place] of added.entries()) {
         if (stopped()) {
           return;
         }
         this._state.set({ phase: 'reading', current: index + 1, total: added.length, name: place.fileName });
-        const coverImage = await this.readCover(place.filePath);
-        if (stopped()) {
-          return;
+        if (await read(place)) {
+          addedCount++;
         }
-        await this.comics.save({ ...place, coverImage });
+      }
+      if (stopped()) {
+        return;
       }
 
-      this._state.set({ phase: 'done', total: files.length, added: added.length, removed });
+      this._state.set({ phase: 'done', total: found.length - damaged, added: addedCount, removed, damaged });
     } catch (error) {
       if (stopped()) {
         return;
@@ -167,13 +210,17 @@ export class LibraryService {
     }
   }
 
-  /** A damaged or image-less .cbz is still listed, just without a cover. */
-  private async readCover(location: string): Promise<string | null> {
+  /** A .cbz without images, or that can't be read right now, is still listed, just without a cover. */
+  private async readCover(location: string): Promise<{ image: string | null } | 'damaged'> {
     try {
-      return (await this.plugin.getCover({ location })).image;
+      return await this.plugin.getCover({ location });
     } catch (error) {
+      if (errorCode(error) === 'DAMAGED') {
+        console.warn(`Skipping a damaged file: ${location}`, error);
+        return 'damaged';
+      }
       console.warn(`Could not read the first page of ${location}`, error);
-      return null;
+      return { image: null };
     }
   }
 }

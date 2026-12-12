@@ -150,9 +150,45 @@ export class ComicsService {
     return missing.length;
   }
 
-  /** Forgets every comic, with their covers and progress, e.g. when the library moves to another folder. */
+  /** Forgets every comic, with their covers and progress, and the blacklist, e.g. when the library moves to another folder. */
   async removeAll(): Promise<void> {
-    await this.db.run('DELETE FROM comics;');
+    await this.db.runAll([{ statement: 'DELETE FROM comics;' }, { statement: 'DELETE FROM comic_blacklist;' }]);
+  }
+
+  /** The locations of the comics registered without a cover. */
+  async getPathsWithoutCover(): Promise<Set<string>> {
+    const rows = await this.db.query<{ file_path: string }>(
+      'SELECT file_path FROM comics WHERE id NOT IN (SELECT comic_id FROM comic_covers);',
+    );
+    return new Set(rows.map((row) => row.file_path));
+  }
+
+  /** The damaged files scans skip: their location and the version of the file that was damaged. */
+  async getBlacklist(): Promise<Map<string, string>> {
+    const rows = await this.db.query<{ file_path: string; version: string }>(
+      'SELECT file_path, version FROM comic_blacklist;',
+    );
+    return new Map(rows.map((row) => [row.file_path, row.version]));
+  }
+
+  /** Blacklists a damaged file, forgetting its comic if it was registered. */
+  async addToBlacklist(filePath: string, version: string): Promise<void> {
+    await this.db.runAll([
+      { statement: 'DELETE FROM comics WHERE file_path = ?;', values: [filePath] },
+      {
+        statement: `INSERT INTO comic_blacklist (file_path, version) VALUES (?, ?)
+          ON CONFLICT (file_path) DO UPDATE SET version = excluded.version, created_at = ${NOW};`,
+        values: [filePath, version],
+      },
+    ]);
+  }
+
+  async removeFromBlacklist(filePaths: readonly string[]): Promise<void> {
+    if (filePaths.length > 0) {
+      await this.db.runAll(
+        filePaths.map((path) => ({ statement: 'DELETE FROM comic_blacklist WHERE file_path = ?;', values: [path] })),
+      );
+    }
   }
 
   /** Forgets a comic, its cover and its progress. The file itself is not deleted. */

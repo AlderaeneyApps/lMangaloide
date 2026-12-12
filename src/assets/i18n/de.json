@@ -26,6 +26,7 @@
       "reading": "Neuer Comic {{current}} von {{total}} wird hinzugefügt",
       "total": "Comics in deiner Bibliothek: {{count}}",
       "changes": "Neu: {{added}} · Entfernt: {{removed}}",
+      "damaged": "Beschädigte Dateien übersprungen: {{count}}",
       "error": "Beim Suchen nach Comics ist etwas schiefgelaufen.",
       "folderLost": "lMangaloide kann den Comic-Ordner nicht mehr öffnen. Wähle ihn erneut.",
       "hintAndroid": "Nur Comics, die seit dem letzten Scan hinzugekommen sind, werden gelesen. Der Scan läuft weiter, während du die App benutzt.",

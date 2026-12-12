@@ -96,7 +96,7 @@ describe('OnboardingPage', () => {
     await click('next');
     expect((query('next') as HTMLIonButtonElement).disabled).toBe(true);
 
-    state.set({ phase: 'done', total: 3, added: 3, removed: 0 });
+    state.set({ phase: 'done', total: 3, added: 3, removed: 0, damaged: 0 });
     fixture.detectChanges();
     expect(query('scan-found')).not.toBeNull();
 
