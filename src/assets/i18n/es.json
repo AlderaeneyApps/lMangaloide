@@ -11,6 +11,8 @@
     "readingDirection": "Dirección de las páginas",
     "leftToRight": "De izquierda a derecha",
     "rightToLeft": "De derecha a izquierda",
+    "ignoreNotch": "Ignorar el notch",
+    "ignoreNotchHint": "Con el móvil en horizontal, las páginas ocupan todo el ancho de la pantalla, incluso detrás del notch o la cámara.",
     "library": {
       "title": "Biblioteca",
       "folder": "Carpeta de cómics",

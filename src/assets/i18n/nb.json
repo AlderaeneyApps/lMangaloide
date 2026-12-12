@@ -11,6 +11,8 @@
     "readingDirection": "Leseretning",
     "leftToRight": "Fra venstre til høyre",
     "rightToLeft": "Fra høyre til venstre",
+    "ignoreNotch": "Ignorer hakket",
+    "ignoreNotchHint": "Når telefonen ligger vannrett, fyller sidene hele skjermbredden, også bak hakket eller kameraet.",
     "library": {
       "title": "Bibliotek",
       "folder": "Tegneseriemappe",

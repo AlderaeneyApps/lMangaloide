@@ -21,6 +21,7 @@
     "remove:sql:wasm": "rimraf src/assets/sql-wasm.wasm",
     "ionic:ios": "npm run remove:sql:wasm && ionic capacitor build ios",
     "ionic:android": "npm run remove:sql:wasm && ionic capacitor build android",
+    "build:ipa": "bash scripts/build-ipa.sh",
     "fix-xcode": "sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer"
   },
   "private": true,

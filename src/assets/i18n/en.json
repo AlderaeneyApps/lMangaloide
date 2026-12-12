@@ -11,6 +11,8 @@
     "readingDirection": "Page direction",
     "leftToRight": "Left to right",
     "rightToLeft": "Right to left",
+    "ignoreNotch": "Ignore the notch",
+    "ignoreNotchHint": "With the phone on its side, pages fill the whole width of the screen, even behind the notch or camera.",
     "library": {
       "title": "Library",
       "folder": "Comics folder",

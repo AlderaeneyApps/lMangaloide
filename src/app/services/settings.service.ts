@@ -17,6 +17,7 @@ export class SettingsService {
   private readonly db = inject(DatabaseService);
   private readonly _readerMode = signal<ReaderMode>(DEFAULT_SETTINGS.readerMode);
   private readonly _readingDirection = signal<ReadingDirection>(DEFAULT_SETTINGS.readingDirection);
+  private readonly _ignoreNotch = signal(DEFAULT_SETTINGS.ignoreNotch);
   private readonly _onboardingCompleted = signal(DEFAULT_SETTINGS.onboardingCompleted);
   private readonly _libraryFolder = signal<string | null>(DEFAULT_SETTINGS.libraryFolder);
   private readonly _libraryFolderName = signal<string | null>(DEFAULT_SETTINGS.libraryFolderName);
@@ -25,6 +26,8 @@ export class SettingsService {
   readonly readerMode = this._readerMode.asReadonly();
   /** Which way pages turn when the reader is paginated. */
   readonly readingDirection = this._readingDirection.asReadonly();
+  /** Whether the reader lets pages go behind the notch of a phone on its side. */
+  readonly ignoreNotch = this._ignoreNotch.asReadonly();
   /** Whether the first-run setup has been finished. */
   readonly onboardingCompleted = this._onboardingCompleted.asReadonly();
   /** Android: the folder chosen for the library. */
@@ -43,6 +46,7 @@ export class SettingsService {
         values.get(SettingKey.ReadingDirection),
         DEFAULT_SETTINGS.readingDirection,
       ),
+      ignoreNotch: values.get(SettingKey.IgnoreNotch) === '1',
       language: values.get(SettingKey.Language) || null,
       onboardingCompleted: values.get(SettingKey.OnboardingCompleted) === '1',
       libraryFolder: values.get(SettingKey.LibraryFolder) || null,
@@ -50,6 +54,7 @@ export class SettingsService {
     };
     this._readerMode.set(settings.readerMode);
     this._readingDirection.set(settings.readingDirection);
+    this._ignoreNotch.set(settings.ignoreNotch);
     this._onboardingCompleted.set(settings.onboardingCompleted);
     this._libraryFolder.set(settings.libraryFolder);
     this._libraryFolderName.set(settings.libraryFolderName);
@@ -64,6 +69,11 @@ export class SettingsService {
   async setReadingDirection(direction: ReadingDirection): Promise<void> {
     await this.save(SettingKey.ReadingDirection, direction);
     this._readingDirection.set(direction);
+  }
+
+  async setIgnoreNotch(ignore: boolean): Promise<void> {
+    await this.save(SettingKey.IgnoreNotch, ignore ? '1' : '0');
+    this._ignoreNotch.set(ignore);
   }
 
   async setOnboardingCompleted(): Promise<void> {

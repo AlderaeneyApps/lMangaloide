@@ -18,6 +18,8 @@ export enum ReadingDirection {
 export enum SettingKey {
   ReaderMode = 'reader_mode',
   ReadingDirection = 'reading_direction',
+  /** '1' when pages may go behind the notch. */
+  IgnoreNotch = 'ignore_notch',
   /** The app language; no row until the language is first set. */
   Language = 'language',
   /** '1' once the first-run setup is finished. */
@@ -32,6 +34,8 @@ export enum SettingKey {
 export interface AppSettings {
   readerMode: ReaderMode;
   readingDirection: ReadingDirection;
+  /** Whether the reader uses the whole width of a phone on its side, even behind the notch. */
+  ignoreNotch: boolean;
   /** Language code, or null when it hasn't been chosen or detected yet. */
   language: string | null;
   /** Whether the first-run setup has been finished. */
@@ -45,6 +49,7 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   readerMode: ReaderMode.Paginated,
   readingDirection: ReadingDirection.RightToLeft,
+  ignoreNotch: false,
   language: null,
   onboardingCompleted: false,
   libraryFolder: null,

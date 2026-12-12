@@ -37,7 +37,8 @@ describe('ReaderPage', () => {
     setLastViewedPage: vi.fn(async () => undefined),
   };
   const readingDirection = signal(ReadingDirection.RightToLeft);
-  const settings = { readerMode: signal(ReaderMode.Paginated), readingDirection };
+  const ignoreNotch = signal(false);
+  const settings = { readerMode: signal(ReaderMode.Paginated), readingDirection, ignoreNotch };
 
   async function create(mode: ReaderMode): Promise<void> {
     settings.readerMode.set(mode);
@@ -105,14 +106,35 @@ describe('ReaderPage', () => {
   const zoomOf = (testId: string) => query(testId)!.style.getPropertyValue('--zoom') || '1';
   const bottom = () => fixture.nativeElement.querySelector('.controls.bottom') as HTMLElement;
 
+  /** Turns the phone: gives the reading area a new width and tells the reader about it. */
+  const resizeCallbacks = new Map<Element, () => void>();
+  async function turnPhone(testId: string, width: number): Promise<void> {
+    Object.defineProperty(query(testId)!, 'clientWidth', { value: width, configurable: true });
+    resizeCallbacks.get(query(testId)!)!();
+    await settle();
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
     readingDirection.set(ReadingDirection.RightToLeft);
+    ignoreNotch.set(false);
     // jsdom has no IntersectionObserver; the scroll mode only needs it to exist.
     vi.stubGlobal(
       'IntersectionObserver',
       class {
         observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    // Nor a ResizeObserver: turnPhone() stands in for it.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe(element: Element): void {
+          resizeCallbacks.set(element, this.callback);
+        }
+        unobserve = vi.fn();
         disconnect = vi.fn();
       },
     );
@@ -202,6 +224,14 @@ describe('ReaderPage', () => {
       expect(zoomOf('pager')).toBe('1');
     });
 
+    it('shows the same page whole after turning the phone while zoomed', async () => {
+      await create(ReaderMode.Paginated);
+      await doubleTap(150);
+      await turnPhone('pager', 800);
+      expect(pageNumber()).toBe('5 / 10');
+      expect(zoomOf('pager')).toBe('1');
+    });
+
     it('treats two taps far apart as two single taps', async () => {
       await create(ReaderMode.Paginated);
       press('pager', 20);
@@ -256,6 +286,38 @@ describe('ReaderPage', () => {
       await doubleTap(150, 'scroller');
       expect(zoomOf('scroller')).toBe('1');
     });
+  });
+
+  it('keeps the spot being read in the middle when the phone is turned in infinite scroll', async () => {
+    await create(ReaderMode.InfiniteScroll);
+    const scroller = query('scroller')!;
+    // Pages 1.5 times as tall as the screen is wide, one after the other.
+    scroller.querySelectorAll<HTMLElement>('.page').forEach((page, index) => {
+      Object.defineProperty(page, 'offsetHeight', { get: () => scroller.clientWidth * 1.5 });
+      Object.defineProperty(page, 'offsetTop', { get: () => index * scroller.clientWidth * 1.5 });
+    });
+    Object.defineProperty(scroller, 'clientHeight', { get: () => (scroller.clientWidth === 400 ? 800 : 400) });
+
+    await turnPhone('scroller', 400);
+    // The middle of the screen is halfway down the fourth page.
+    scroller.scrollTop = 3.5 * 600 - 400;
+    await turnPhone('scroller', 400);
+    await turnPhone('scroller', 800);
+    expect(scroller.scrollTop).toBe(3.5 * 1200 - 200);
+
+    await turnPhone('scroller', 400);
+    expect(scroller.scrollTop).toBe(3.5 * 600 - 400);
+  });
+
+  it.each([
+    [ReaderMode.Paginated, 'pager'],
+    [ReaderMode.InfiniteScroll, 'scroller'],
+  ])('lets pages go behind the notch only when chosen in Settings (%s)', async (mode, testId) => {
+    await create(mode);
+    expect(query(testId)!.classList).not.toContain('ignore-notch');
+    ignoreNotch.set(true);
+    await settle();
+    expect(query(testId)!.classList).toContain('ignore-notch');
   });
 
   it('explains when the comic cannot be opened', async () => {

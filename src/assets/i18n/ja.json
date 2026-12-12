@@ -11,6 +11,8 @@
     "readingDirection": "ページの方向",
     "leftToRight": "左から右",
     "rightToLeft": "右から左",
+    "ignoreNotch": "ノッチを無視",
+    "ignoreNotchHint": "スマートフォンを横向きにしたとき、ノッチやカメラの部分も含めて画面の幅いっぱいにページを表示します。",
     "library": {
       "title": "ライブラリ",
       "folder": "コミックフォルダ",

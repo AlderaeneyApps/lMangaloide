@@ -11,6 +11,8 @@
     "readingDirection": "Sivujen suunta",
     "leftToRight": "Vasemmalta oikealle",
     "rightToLeft": "Oikealta vasemmalle",
+    "ignoreNotch": "Ohita näytön lovi",
+    "ignoreNotchHint": "Kun puhelin on vaakasuunnassa, sivut täyttävät koko näytön leveyden, myös loven tai kameran takana.",
     "library": {
       "title": "Kirjasto",
       "folder": "Sarjakuvakansio",

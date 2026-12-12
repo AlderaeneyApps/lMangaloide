@@ -24,6 +24,7 @@ describe('SettingsService', () => {
     db.query.mockResolvedValue([
       { key: SettingKey.ReaderMode, value: 'infinite_scroll' },
       { key: SettingKey.ReadingDirection, value: 'ltr' },
+      { key: SettingKey.IgnoreNotch, value: '1' },
       { key: SettingKey.Language, value: 'es' },
       { key: SettingKey.OnboardingCompleted, value: '1' },
       { key: SettingKey.LibraryFolder, value: 'content://tree/comics' },
@@ -35,6 +36,7 @@ describe('SettingsService', () => {
     expect(settings).toEqual({
       readerMode: ReaderMode.InfiniteScroll,
       readingDirection: ReadingDirection.LeftToRight,
+      ignoreNotch: true,
       language: 'es',
       onboardingCompleted: true,
       libraryFolder: 'content://tree/comics',
@@ -42,6 +44,7 @@ describe('SettingsService', () => {
     });
     expect(service.readerMode()).toBe(ReaderMode.InfiniteScroll);
     expect(service.readingDirection()).toBe(ReadingDirection.LeftToRight);
+    expect(service.ignoreNotch()).toBe(true);
   });
 
   it('uses the defaults for missing or unknown values', async () => {
@@ -52,6 +55,7 @@ describe('SettingsService', () => {
     expect(settings).toEqual({
       readerMode: ReaderMode.Paginated,
       readingDirection: ReadingDirection.RightToLeft,
+      ignoreNotch: false,
       language: null,
       onboardingCompleted: false,
       libraryFolder: null,
@@ -67,6 +71,16 @@ describe('SettingsService', () => {
       ReadingDirection.LeftToRight,
     ]);
     expect(service.readingDirection()).toBe(ReadingDirection.LeftToRight);
+  });
+
+  it('saves whether to ignore the notch and updates its signal', async () => {
+    await service.setIgnoreNotch(true);
+    expect(db.run).toHaveBeenLastCalledWith(expect.any(String), [SettingKey.IgnoreNotch, '1']);
+    expect(service.ignoreNotch()).toBe(true);
+
+    await service.setIgnoreNotch(false);
+    expect(db.run).toHaveBeenLastCalledWith(expect.any(String), [SettingKey.IgnoreNotch, '0']);
+    expect(service.ignoreNotch()).toBe(false);
   });
 
   it('saves the library folder with its name in one go', async () => {

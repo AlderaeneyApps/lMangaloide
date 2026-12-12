@@ -75,6 +75,8 @@ export class ReaderPage implements OnDestroy {
   /** Chosen when the comic opens; changing it in Settings applies to the next comic. */
   protected readonly mode = this.settings.readerMode();
   protected readonly ReaderMode = ReaderMode;
+  /** Lets pages go behind the notch; the controls always stay clear of it. */
+  protected readonly ignoreNotch = this.settings.ignoreNotch;
   protected readonly comic = signal<Comic | null>(null);
   protected readonly title = computed(() => {
     const comic = this.comic();
@@ -106,6 +108,11 @@ export class ReaderPage implements OnDestroy {
   private pendingTap?: { point: TapPoint; action: () => void; timer: ReturnType<typeof setTimeout> };
   private observer?: IntersectionObserver;
   private scrollFrame?: number;
+  private resizeObserver?: ResizeObserver;
+  /** Width of the reading area when it was last laid out; it changes when the phone is turned. */
+  private width = 0;
+  /** What was in the middle of the screen: a page and how far down it, from 0 to 1. */
+  private anchor = { page: 0, offset: 0 };
   private pauseListener?: Promise<PluginListenerHandle>;
   private closed = false;
 
@@ -227,7 +234,11 @@ export class ReaderPage implements OnDestroy {
     if (this.scrollFrame === undefined) {
       this.scrollFrame = requestAnimationFrame(() => {
         this.scrollFrame = undefined;
-        this.page.set(this.pageInView());
+        // Just turned: the old scroll position means nothing until onResize() moves it.
+        if (this.scroller()?.nativeElement.clientWidth === this.width) {
+          this.page.set(this.pageInView());
+          this.rememberPlace();
+        }
       });
     }
   }
@@ -250,6 +261,7 @@ export class ReaderPage implements OnDestroy {
     if (wasAbove) {
       scroller.scrollTop += element.offsetHeight - placeholderHeight;
     }
+    this.rememberPlace();
   }
 
   // Both modes
@@ -270,7 +282,7 @@ export class ReaderPage implements OnDestroy {
   private goTo(index: number): void {
     if (index >= 0 && index < this.pageCount()) {
       if (this.mode === ReaderMode.Paginated && index !== this.page()) {
-        // Each page starts whole on screen.
+        // Each page starts unzoomed, from its top.
         const pager = this.pager()?.nativeElement;
         if (pager) {
           this.setZoom(pager, 1, 0, 0);
@@ -352,9 +364,15 @@ export class ReaderPage implements OnDestroy {
       this.pageCount.set(pageCount);
       this.page.set(this.savedPage);
       this.status.set('ready');
-      if (this.mode === ReaderMode.InfiniteScroll) {
-        afterNextRender(() => this.startScrolling(), { injector: this.injector });
-      }
+      afterNextRender(
+        () => {
+          if (this.mode === ReaderMode.InfiniteScroll) {
+            this.startScrolling();
+          }
+          this.watchSize();
+        },
+        { injector: this.injector },
+      );
     } catch (error) {
       console.error('Could not open the comic', error);
       this.status.set('error');
@@ -382,9 +400,59 @@ export class ReaderPage implements OnDestroy {
     scroller.querySelectorAll('.page').forEach((element) => this.observer!.observe(element));
   }
 
+  /** Notices the phone being turned, which changes the width of the pages. */
+  private watchSize(): void {
+    const container = (this.pager() ?? this.scroller())?.nativeElement;
+    if (!container || this.closed) {
+      return;
+    }
+    this.width = container.clientWidth;
+    this.rememberPlace();
+    this.resizeObserver = new ResizeObserver(() => this.onResize(container));
+    this.resizeObserver.observe(container);
+  }
+
+  /**
+   * Turning the phone shows the pages unzoomed at their new size. In infinite
+   * scroll their heights change too, so it scrolls back to what was being read.
+   */
+  private onResize(container: HTMLElement): void {
+    if (container.clientWidth === 0) {
+      return; // Hidden, not turned.
+    }
+    if (container.clientWidth !== this.width) {
+      this.width = container.clientWidth;
+      this.setZoom(container, 1, 0, 0);
+      const page = this.pageElement(this.anchor.page);
+      if (page) {
+        container.scrollTop = page.offsetTop + page.offsetHeight * this.anchor.offset - container.clientHeight / 2;
+      }
+    }
+    this.rememberPlace();
+  }
+
+  /** Records what is in the middle of the screen in infinite scroll, for onResize(). */
+  private rememberPlace(): void {
+    const scroller = this.scroller()?.nativeElement;
+    // Between turning and onResize() the place already recorded is the right one.
+    if (!scroller || scroller.clientWidth !== this.width) {
+      return;
+    }
+    const index = this.pageInView();
+    const page = this.pageElement(index);
+    if (page) {
+      const middle = scroller.scrollTop + scroller.clientHeight / 2;
+      this.anchor = { page: index, offset: (middle - page.offsetTop) / page.offsetHeight };
+    }
+  }
+
+  private pageElement(index: number): HTMLElement | null {
+    return this.scroller()?.nativeElement.querySelector<HTMLElement>(`.page[data-index="${index}"]`) ?? null;
+  }
+
   private scrollToPage(index: number): void {
     const scroller = this.scroller()?.nativeElement;
-    const element = scroller?.querySelector<HTMLElement>(`.page[data-index="${index}"]`);
+    const element = this.pageElement(index);
     if (scroller && element) {
       scroller.scrollTop = element.offsetTop;
     }
@@ -463,6 +531,7 @@ export class ReaderPage implements OnDestroy {
     this.closed = true;
     clearTimeout(this.pendingTap?.timer);
     this.observer?.disconnect();
+    this.resizeObserver?.disconnect();
     if (this.scrollFrame !== undefined) {
       cancelAnimationFrame(this.scrollFrame);
     }

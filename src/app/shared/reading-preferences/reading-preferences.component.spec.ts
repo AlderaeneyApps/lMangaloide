@@ -15,6 +15,8 @@ describe('ReadingPreferencesComponent', () => {
   const settings = {
     readerMode,
     readingDirection: signal(ReadingDirection.RightToLeft),
+    ignoreNotch: signal(false),
+    setIgnoreNotch: vi.fn(async () => undefined),
     setReaderMode: vi.fn(async (mode: ReaderMode) => readerMode.set(mode)),
     setReadingDirection: vi.fn(async () => undefined),
   };
@@ -69,5 +71,22 @@ describe('ReadingPreferencesComponent', () => {
     group.dispatchEvent(new CustomEvent('ionChange', { detail: { value: ReaderMode.InfiniteScroll } }));
     await fixture.whenStable();
     expect(settings.setReaderMode).toHaveBeenCalledWith(ReaderMode.InfiniteScroll);
+  });
+
+  it('saves the notch option when it changes, and puts it back if that fails', async () => {
+    const checkbox = query('[data-testid="ignore-notch"]') as HTMLIonCheckboxElement;
+    const check = async () => {
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: true } }));
+      await fixture.whenStable();
+    };
+    await check();
+    expect(settings.setIgnoreNotch).toHaveBeenCalledWith(true);
+    expect(checkbox.checked).toBe(true);
+
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    settings.setIgnoreNotch.mockRejectedValueOnce(new Error('disk full'));
+    await check();
+    expect(checkbox.checked).toBe(false);
   });
 });

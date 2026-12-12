@@ -11,6 +11,8 @@
     "readingDirection": "Leserichtung",
     "leftToRight": "Von links nach rechts",
     "rightToLeft": "Von rechts nach links",
+    "ignoreNotch": "Notch ignorieren",
+    "ignoreNotchHint": "Im Querformat füllen die Seiten die ganze Bildschirmbreite, auch hinter der Notch oder Kamera.",
     "library": {
       "title": "Bibliothek",
       "folder": "Comic-Ordner",

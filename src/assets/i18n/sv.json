@@ -11,6 +11,8 @@
     "readingDirection": "Läsriktning",
     "leftToRight": "Från vänster till höger",
     "rightToLeft": "Från höger till vänster",
+    "ignoreNotch": "Ignorera skärmhacket",
+    "ignoreNotchHint": "När telefonen är i liggande läge fyller sidorna hela skärmens bredd, även bakom hacket eller kameran.",
     "library": {
       "title": "Bibliotek",
       "folder": "Serietidningsmapp",

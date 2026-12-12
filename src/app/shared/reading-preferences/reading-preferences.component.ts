@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
-import type { RadioGroupCustomEvent, SelectCustomEvent } from '@ionic/angular';
+import type { CheckboxCustomEvent, RadioGroupCustomEvent, SelectCustomEvent } from '@ionic/angular';
 import {
+  IonCheckbox,
   IonItem,
   IonLabel,
   IonList,
@@ -29,6 +30,7 @@ import { SettingsService } from '../../services/settings.service';
     IonSelectOption,
     IonRadioGroup,
     IonRadio,
+    IonCheckbox,
     TranslocoPipe,
   ],
 })
@@ -62,6 +64,15 @@ export class ReadingPreferencesComponent {
     } catch (error) {
       console.error('Could not save the reading direction', error);
       event.target.value = this.settings.readingDirection();
+    }
+  }
+
+  protected async onIgnoreNotchChange(event: CheckboxCustomEvent): Promise<void> {
+    try {
+      await this.settings.setIgnoreNotch(event.detail.checked);
+    } catch (error) {
+      console.error('Could not save the notch option', error);
+      event.target.checked = this.settings.ignoreNotch();
     }
   }
 }

@@ -55,3 +55,18 @@
     </ion-radio-group>
   </ion-list>
 }
+
+<ion-list [inset]="true">
+  <ion-item>
+    <ion-checkbox
+      class="ion-text-wrap"
+      data-testid="ignore-notch"
+      justify="space-between"
+      [checked]="settings.ignoreNotch()"
+      [helperText]="'settings.ignoreNotchHint' | transloco"
+      (ionChange)="onIgnoreNotchChange($event)"
+    >
+      {{ 'settings.ignoreNotch' | transloco }}
+    </ion-checkbox>
+  </ion-item>
+</ion-list>

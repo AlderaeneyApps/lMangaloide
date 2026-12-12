@@ -11,6 +11,8 @@
     "readingDirection": "Direção das páginas",
     "leftToRight": "Da esquerda para a direita",
     "rightToLeft": "Da direita para a esquerda",
+    "ignoreNotch": "Ignorar o entalhe",
+    "ignoreNotchHint": "Com o telemóvel na horizontal, as páginas ocupam toda a largura do ecrã, mesmo atrás do entalhe ou da câmara.",
     "library": {
       "title": "Biblioteca",
       "folder": "Pasta de bandas desenhadas",

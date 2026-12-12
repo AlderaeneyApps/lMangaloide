@@ -11,6 +11,8 @@
     "readingDirection": "Sens de lecture",
     "leftToRight": "De gauche à droite",
     "rightToLeft": "De droite à gauche",
+    "ignoreNotch": "Ignorer l'encoche",
+    "ignoreNotchHint": "Quand le téléphone est à l'horizontale, les pages occupent toute la largeur de l'écran, même derrière l'encoche ou la caméra.",
     "library": {
       "title": "Bibliothèque",
       "folder": "Dossier de BD",

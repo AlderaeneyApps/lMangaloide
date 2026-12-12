@@ -11,6 +11,8 @@
     "readingDirection": "Kierunek stron",
     "leftToRight": "Od lewej do prawej",
     "rightToLeft": "Od prawej do lewej",
+    "ignoreNotch": "Ignoruj wcięcie ekranu",
+    "ignoreNotchHint": "Gdy telefon jest w poziomie, strony wypełniają całą szerokość ekranu, także za wcięciem lub aparatem.",
     "library": {
       "title": "Biblioteka",
       "folder": "Folder z komiksami",

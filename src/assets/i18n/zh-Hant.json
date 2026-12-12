@@ -11,6 +11,8 @@
     "readingDirection": "翻頁方向",
     "leftToRight": "從左到右",
     "rightToLeft": "從右到左",
+    "ignoreNotch": "忽略瀏海",
+    "ignoreNotchHint": "手機橫向時，頁面會占滿整個螢幕寬度，包括瀏海或相機所在的區域。",
     "library": {
       "title": "書庫",
       "folder": "漫畫資料夾",
