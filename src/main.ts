@@ -13,7 +13,7 @@ import { provideTransloco } from '@jsverse/transloco';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { DatabaseService } from './app/services/database.service';
+import { AppLockService } from './app/services/app-lock.service';
 import { SettingsService } from './app/services/settings.service';
 import { DEFAULT_LANG, TranslocoHttpLoader } from './app/transloco-loader';
 
@@ -23,14 +23,14 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(),
-    provideAppInitializer(() => {
-      const database = inject(DatabaseService);
+    provideAppInitializer(async () => {
+      const lock = inject(AppLockService);
       const settings = inject(SettingsService);
-      // The app still opens if this fails; the default settings are used.
-      return database
-        .init()
-        .then(() => settings.load())
-        .catch((error: unknown) => console.error('Could not open the database', error));
+      await lock.init();
+      // Locked, the app starts with the lock screen, and the route guards wait for the settings.
+      if (!lock.locked()) {
+        await settings.ready();
+      }
     }),
     provideTransloco({
       config: {

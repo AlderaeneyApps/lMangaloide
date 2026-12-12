@@ -22,6 +22,8 @@ export class SettingsService {
   private readonly _libraryFolder = signal<string | null>(DEFAULT_SETTINGS.libraryFolder);
   private readonly _libraryFolderName = signal<string | null>(DEFAULT_SETTINGS.libraryFolderName);
 
+  private loading?: Promise<void>;
+
   /** How the comic reader shows pages. */
   readonly readerMode = this._readerMode.asReadonly();
   /** Which way pages turn when the reader is paginated. */
@@ -34,6 +36,18 @@ export class SettingsService {
   readonly libraryFolder = this._libraryFolder.asReadonly();
   /** Android: the name of the library folder. */
   readonly libraryFolderName = this._libraryFolderName.asReadonly();
+
+  /**
+   * Loads the settings once, waiting for the app to be unlocked if it has to be.
+   * Never rejects: the app still opens if this fails, with the default settings.
+   */
+  ready(): Promise<void> {
+    this.loading ??= this.load().then(
+      () => undefined,
+      (error: unknown) => console.error('Could not load the settings', error),
+    );
+    return this.loading;
+  }
 
   /** Loads the saved settings into the signals. */
   async load(): Promise<AppSettings> {

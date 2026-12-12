@@ -1,3 +1,6 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <ion-router-outlet [attr.inert]="lock.locked() ? '' : null"></ion-router-outlet>
+  @if (lock.locked()) {
+    <app-lock-screen />
+  }
 </ion-app>

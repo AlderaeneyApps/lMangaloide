@@ -66,5 +66,14 @@
     "page": "Página {{current}} de {{total}}",
     "error": "Não foi possível abrir esta banda desenhada. Pode ter sido movida ou eliminada; analise a biblioteca novamente.",
     "empty": "Esta banda desenhada não tem páginas."
+  },
+  "lock": {
+    "title": "O lMangaloide está bloqueado",
+    "unlock": "Desbloquear",
+    "reason": "Desbloquear o lMangaloide",
+    "setting": "Bloqueio biométrico",
+    "settingHint": "Pede a impressão digital ou o rosto ao abrir a aplicação e sempre que voltar a ela.",
+    "unavailable": "Configure primeiro uma impressão digital ou o rosto nas definições do dispositivo e permita que o lMangaloide os utilize.",
+    "error": "Não foi possível alterar o bloqueio. Tente novamente."
   }
 }

@@ -66,5 +66,14 @@
     "page": "Page {{current}} sur {{total}}",
     "error": "Impossible d'ouvrir cette BD. Elle a peut-être été déplacée ou supprimée ; réanalysez la bibliothèque.",
     "empty": "Cette BD n'a aucune page."
+  },
+  "lock": {
+    "title": "lMangaloide est verrouillé",
+    "unlock": "Déverrouiller",
+    "reason": "Déverrouiller lMangaloide",
+    "setting": "Verrouillage biométrique",
+    "settingHint": "Demande votre empreinte ou votre visage à l'ouverture de l'application et à chaque retour.",
+    "unavailable": "Configurez d'abord une empreinte ou un visage dans les réglages de l'appareil et autorisez lMangaloide à l'utiliser.",
+    "error": "Le verrouillage n'a pas pu être modifié. Veuillez réessayer."
   }
 }

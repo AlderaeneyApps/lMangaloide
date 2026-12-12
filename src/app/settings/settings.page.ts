@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import type { CheckboxCustomEvent } from '@ionic/angular';
 import {
   AlertController,
+  IonCheckbox,
   IonContent,
   IonHeader,
   IonIcon,
@@ -18,6 +20,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { folderOpen, refresh, swapHorizontal } from 'ionicons/icons';
 
+import { AppLockService } from '../services/app-lock.service';
 import { LibraryService } from '../services/library.service';
 import { SettingsService } from '../services/settings.service';
 import { ReadingPreferencesComponent } from '../shared/reading-preferences/reading-preferences.component';
@@ -39,6 +42,7 @@ import { ReadingPreferencesComponent } from '../shared/reading-preferences/readi
     IonNote,
     IonText,
     IonProgressBar,
+    IonCheckbox,
     TranslocoPipe,
     ReadingPreferencesComponent,
   ],
@@ -48,6 +52,9 @@ export class SettingsPage {
   private readonly transloco = inject(TranslocoService);
   protected readonly library = inject(LibraryService);
   protected readonly settings = inject(SettingsService);
+  protected readonly lock = inject(AppLockService);
+  /** Translation key of why the lock couldn't be changed. */
+  protected readonly lockError = signal<string | null>(null);
 
   /** The scan lives in LibraryService, so it carries on (and shows here again) when the user leaves the page. */
   protected readonly scan = this.library.state;
@@ -75,6 +82,22 @@ export class SettingsPage {
 
   constructor() {
     addIcons({ folderOpen, refresh, swapHorizontal });
+  }
+
+  protected async onLockChange(event: CheckboxCustomEvent): Promise<void> {
+    this.lockError.set(null);
+    try {
+      if (!event.detail.checked) {
+        await this.lock.disable();
+      } else if ((await this.lock.enable()) === 'unavailable') {
+        this.lockError.set('lock.unavailable');
+      }
+    } catch (error) {
+      console.error('Could not change the lock', error);
+      this.lockError.set('lock.error');
+    }
+    // Back to how it was if the user backed out or it failed.
+    event.target.checked = this.lock.enabled();
   }
 
   protected rescan(): void {

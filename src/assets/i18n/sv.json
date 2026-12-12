@@ -66,5 +66,14 @@
     "page": "Sida {{current}} av {{total}}",
     "error": "Serien kunde inte öppnas. Den kan ha flyttats eller tagits bort; skanna biblioteket igen.",
     "empty": "Serien har inga sidor."
+  },
+  "lock": {
+    "title": "lMangaloide är låst",
+    "unlock": "Lås upp",
+    "reason": "Lås upp lMangaloide",
+    "setting": "Biometriskt lås",
+    "settingHint": "Ber om ditt fingeravtryck eller ansikte när du öppnar appen och varje gång du kommer tillbaka till den.",
+    "unavailable": "Lägg först till ett fingeravtryck eller ansikte i enhetens inställningar och tillåt lMangaloide att använda det.",
+    "error": "Låset kunde inte ändras. Försök igen."
   }
 }

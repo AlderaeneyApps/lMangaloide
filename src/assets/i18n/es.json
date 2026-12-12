@@ -66,5 +66,14 @@
     "page": "Página {{current}} de {{total}}",
     "error": "No se ha podido abrir este cómic. Puede que se haya movido o eliminado; prueba a volver a escanear la biblioteca.",
     "empty": "Este cómic no tiene páginas."
+  },
+  "lock": {
+    "title": "lMangaloide está bloqueado",
+    "unlock": "Desbloquear",
+    "reason": "Desbloquea lMangaloide",
+    "setting": "Bloqueo biométrico",
+    "settingHint": "Pide tu huella o tu cara al abrir la aplicación y cada vez que vuelvas a ella.",
+    "unavailable": "Configura antes una huella o tu cara en los ajustes del dispositivo y permite que lMangaloide la use.",
+    "error": "No se ha podido cambiar el bloqueo. Inténtalo de nuevo."
   }
 }

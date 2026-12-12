@@ -13,6 +13,26 @@
 
   <app-reading-preferences />
 
+  <ion-list [inset]="true">
+    <ion-item>
+      <ion-checkbox
+        class="ion-text-wrap"
+        data-testid="biometric-lock"
+        justify="space-between"
+        [checked]="lock.enabled()"
+        [helperText]="'lock.settingHint' | transloco"
+        (ionChange)="onLockChange($event)"
+      >
+        {{ 'lock.setting' | transloco }}
+      </ion-checkbox>
+    </ion-item>
+  </ion-list>
+  @if (lockError(); as key) {
+  <ion-text color="danger" class="list-note">
+    <p data-testid="lock-error">{{ key | transloco }}</p>
+  </ion-text>
+  }
+
   <ion-list [inset]="true" data-testid="library">
     <ion-list-header>
       <ion-label>{{ 'settings.library.title' | transloco }}</ion-label>

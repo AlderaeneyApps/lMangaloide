@@ -3,6 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { DEFAULT_LANG } from '../transloco-loader';
 
+import { AppLockService } from './app-lock.service';
 import { SettingsService } from './settings.service';
 
 export interface LanguageOption {
@@ -72,6 +73,7 @@ export function matchLanguage(tag: string | null | undefined, available: readonl
 export class LanguageService {
   private readonly transloco = inject(TranslocoService);
   private readonly settings = inject(SettingsService);
+  private readonly lock = inject(AppLockService);
   private readonly _current = signal<string>(DEFAULT_LANG);
 
   /** The active language code. */
@@ -89,12 +91,16 @@ export class LanguageService {
    */
   async init(): Promise<void> {
     const available = this.availableLangs();
-    // If the setting can't be read, the device's language is used (and not saved over it).
-    const saved = await this.getLangSetting().catch(() => undefined);
-    const fromSetting = matchLanguage(saved, available);
     const fromDevice = [navigator.language, ...(navigator.languages ?? [])]
       .map((tag) => matchLanguage(tag, available))
       .find((lang): lang is string => lang !== null);
+    if (this.lock.locked()) {
+      // The setting can't be read until the app is unlocked, and the lock screen needs a language.
+      this.activate(fromDevice ?? DEFAULT_LANG);
+    }
+    // If the setting can't be read, the device's language is used (and not saved over it).
+    const saved = await this.getLangSetting().catch(() => undefined);
+    const fromSetting = matchLanguage(saved, available);
     const languageToSet = fromSetting ?? fromDevice ?? DEFAULT_LANG;
     this.activate(languageToSet);
 

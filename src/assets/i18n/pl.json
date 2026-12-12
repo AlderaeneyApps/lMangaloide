@@ -66,5 +66,14 @@
     "page": "Strona {{current}} z {{total}}",
     "error": "Nie udało się otworzyć komiksu. Mógł zostać przeniesiony lub usunięty; przeskanuj bibliotekę ponownie.",
     "empty": "Ten komiks nie ma stron."
+  },
+  "lock": {
+    "title": "Aplikacja lMangaloide jest zablokowana",
+    "unlock": "Odblokuj",
+    "reason": "Odblokuj lMangaloide",
+    "setting": "Blokada biometryczna",
+    "settingHint": "Prosi o odcisk palca lub twarz przy otwieraniu aplikacji i przy każdym powrocie do niej.",
+    "unavailable": "Najpierw dodaj odcisk palca lub twarz w ustawieniach urządzenia i pozwól aplikacji lMangaloide z nich korzystać.",
+    "error": "Nie udało się zmienić blokady. Spróbuj ponownie."
   }
 }

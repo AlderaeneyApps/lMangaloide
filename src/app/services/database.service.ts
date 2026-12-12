@@ -29,9 +29,36 @@ export class DatabaseService {
   private readonly isWeb = Capacitor.getPlatform() === 'web';
   private db?: SQLiteDBConnection;
   private initializing?: Promise<void>;
+  /** Statements being run, which lock() lets finish. */
+  private readonly running = new Set<Promise<unknown>>();
+  /** While the app is locked: resolves when it is unlocked. Everything waits for it. */
+  private gate?: Promise<void>;
+  private openGate?: () => void;
+  private locking?: Promise<void>;
 
   /** Opens the database and brings its schema up to date. Safe to call more than once. */
   init(): Promise<void> {
+    return this.use(async () => undefined);
+  }
+
+  /**
+   * Closes the database, so it stays encrypted, and makes every query wait until
+   * unlock(). Statements already running finish first.
+   */
+  lock(): Promise<void> {
+    this.gate ??= new Promise((resolve) => (this.openGate = resolve));
+    this.locking = Promise.allSettled(this.running).then(() => this.close());
+    return this.locking;
+  }
+
+  /** Lets queries through again. The first one opens the database. */
+  async unlock(): Promise<void> {
+    await this.locking?.catch(() => undefined);
+    this.gate = undefined;
+    this.openGate?.();
+  }
+
+  private connect(): Promise<void> {
     this.initializing ??= this.open().catch((error: unknown) => {
       // Lets a later call try again.
       this.initializing = undefined;
@@ -42,8 +69,7 @@ export class DatabaseService {
 
   /** Runs a SELECT and returns its rows. */
   async query<T>(statement: string, values: SqlValue[] = []): Promise<T[]> {
-    const db = await this.connection();
-    const result = await db.query(statement, values);
+    const result = await this.use((db) => db.query(statement, values));
     return (result.values ?? []) as T[];
   }
 
@@ -55,19 +81,21 @@ export class DatabaseService {
 
   /** Runs one INSERT, UPDATE or DELETE in its own transaction. */
   async run(statement: string, values: SqlValue[] = []): Promise<RunResult> {
-    const db = await this.connection();
-    const result = await db.run(statement, values, true);
-    await this.persist();
-    return this.toRunResult(result.changes);
+    return this.use(async (db) => {
+      const result = await db.run(statement, values, true);
+      await this.persist();
+      return this.toRunResult(result.changes);
+    });
   }
 
   /** Runs several statements in one transaction: all of them apply, or none. */
   async runAll(statements: { statement: string; values?: SqlValue[] }[]): Promise<RunResult> {
-    const db = await this.connection();
     const set: capSQLiteSet[] = statements.map(({ statement, values }) => ({ statement, values: values ?? [] }));
-    const result = await db.executeSet(set, true);
-    await this.persist();
-    return this.toRunResult(result.changes);
+    return this.use(async (db) => {
+      const result = await db.executeSet(set, true);
+      await this.persist();
+      return this.toRunResult(result.changes);
+    });
   }
 
   /** Closes the connection. The next query opens it again. */
@@ -80,8 +108,22 @@ export class DatabaseService {
     this.initializing = undefined;
   }
 
+  /** Runs `work` with the open database, once the app is unlocked. */
+  private async use<T>(work: (db: SQLiteDBConnection) => Promise<T>): Promise<T> {
+    while (this.gate) {
+      await this.gate;
+    }
+    const run = this.connection().then(work);
+    this.running.add(run);
+    try {
+      return await run;
+    } finally {
+      this.running.delete(run);
+    }
+  }
+
   private async connection(): Promise<SQLiteDBConnection> {
-    await this.init();
+    await this.connect();
     if (!this.db) {
       throw new Error('The database is not open');
     }

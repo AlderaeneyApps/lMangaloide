@@ -66,5 +66,14 @@
     "page": "第 {{current}} / {{total}} 頁",
     "error": "無法開啟這本漫畫。它可能已被移動或刪除；請重新掃描書庫。",
     "empty": "這本漫畫沒有頁面。"
+  },
+  "lock": {
+    "title": "lMangaloide 已鎖定",
+    "unlock": "解鎖",
+    "reason": "解鎖 lMangaloide",
+    "setting": "生物辨識鎖定",
+    "settingHint": "開啟應用程式以及每次返回時，要求驗證指紋或臉部。",
+    "unavailable": "請先在裝置設定中加入指紋或臉部，並允許 lMangaloide 使用。",
+    "error": "無法變更鎖定設定，請再試一次。"
   }
 }

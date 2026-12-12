@@ -66,5 +66,14 @@
     "page": "Side {{current}} af {{total}}",
     "error": "Tegneserien kunne ikke åbnes. Den er måske flyttet eller slettet; prøv at scanne biblioteket igen.",
     "empty": "Tegneserien har ingen sider."
+  },
+  "lock": {
+    "title": "lMangaloide er låst",
+    "unlock": "Lås op",
+    "reason": "Lås lMangaloide op",
+    "setting": "Biometrisk lås",
+    "settingHint": "Beder om dit fingeraftryk eller ansigt, når du åbner appen, og hver gang du vender tilbage til den.",
+    "unavailable": "Tilføj først et fingeraftryk eller ansigt i enhedens indstillinger, og giv lMangaloide lov til at bruge det.",
+    "error": "Låsen kunne ikke ændres. Prøv igen."
   }
 }

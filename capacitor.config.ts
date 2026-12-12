@@ -15,6 +15,9 @@ const config: CapacitorConfig = {
       iosExcludeFromBackup: true,
       iosIsEncryption: true,
       iosKeychainPrefix: 'com.alderaeney.lMangaloide',
+      // The plugin's own biometrics stay off: they are fixed when the app is built,
+      // ask only once per launch and, on iOS, don't stop the database from opening.
+      // AppLockService asks instead, when the user turns it on in Settings.
       iosBiometric: {
         biometricAuth: false,
         biometricTitle: 'Unlock lMangaloide',

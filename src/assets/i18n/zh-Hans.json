@@ -66,5 +66,14 @@
     "page": "第 {{current}} / {{total}} 页",
     "error": "无法打开这本漫画。它可能已被移动或删除；请重新扫描书库。",
     "empty": "这本漫画没有页面。"
+  },
+  "lock": {
+    "title": "lMangaloide 已锁定",
+    "unlock": "解锁",
+    "reason": "解锁 lMangaloide",
+    "setting": "生物识别锁",
+    "settingHint": "打开应用以及每次返回应用时，要求验证指纹或面容。",
+    "unavailable": "请先在设备设置中添加指纹或面容，并允许 lMangaloide 使用。",
+    "error": "无法更改锁定设置，请重试。"
   }
 }

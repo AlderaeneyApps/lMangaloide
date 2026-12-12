@@ -66,5 +66,14 @@
     "page": "Page {{current}} of {{total}}",
     "error": "This comic couldn't be opened. It may have been moved or deleted; try rescanning the library.",
     "empty": "This comic has no pages."
+  },
+  "lock": {
+    "title": "lMangaloide is locked",
+    "unlock": "Unlock",
+    "reason": "Unlock lMangaloide",
+    "setting": "Biometric lock",
+    "settingHint": "Ask for your fingerprint or face when opening the app and each time you come back to it.",
+    "unavailable": "Set up a fingerprint or face in your device's settings first, and allow lMangaloide to use it.",
+    "error": "The lock couldn't be changed. Please try again."
   }
 }

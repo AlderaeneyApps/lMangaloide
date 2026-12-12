@@ -66,5 +66,14 @@
     "page": "Seite {{current}} von {{total}}",
     "error": "Dieser Comic konnte nicht geöffnet werden. Vielleicht wurde er verschoben oder gelöscht; scanne die Bibliothek neu.",
     "empty": "Dieser Comic hat keine Seiten."
+  },
+  "lock": {
+    "title": "lMangaloide ist gesperrt",
+    "unlock": "Entsperren",
+    "reason": "lMangaloide entsperren",
+    "setting": "Biometrische Sperre",
+    "settingHint": "Fragt beim Öffnen der App und bei jeder Rückkehr nach Fingerabdruck oder Gesicht.",
+    "unavailable": "Richte zuerst einen Fingerabdruck oder dein Gesicht in den Geräteeinstellungen ein und erlaube lMangaloide die Nutzung.",
+    "error": "Die Sperre konnte nicht geändert werden. Bitte versuche es erneut."
   }
 }

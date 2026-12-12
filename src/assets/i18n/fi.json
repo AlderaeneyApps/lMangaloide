@@ -66,5 +66,14 @@
     "page": "Sivu {{current}}/{{total}}",
     "error": "Sarjakuvaa ei voitu avata. Se on ehkä siirretty tai poistettu; skannaa kirjasto uudelleen.",
     "empty": "Sarjakuvassa ei ole sivuja."
+  },
+  "lock": {
+    "title": "lMangaloide on lukittu",
+    "unlock": "Avaa lukitus",
+    "reason": "Avaa lMangaloiden lukitus",
+    "setting": "Biometrinen lukitus",
+    "settingHint": "Pyytää sormenjälkeä tai kasvoja, kun avaat sovelluksen ja aina kun palaat siihen.",
+    "unavailable": "Lisää ensin sormenjälki tai kasvot laitteen asetuksissa ja salli lMangaloiden käyttää niitä.",
+    "error": "Lukitusta ei voitu muuttaa. Yritä uudelleen."
   }
 }

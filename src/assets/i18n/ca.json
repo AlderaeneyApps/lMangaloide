@@ -66,5 +66,14 @@
     "page": "Pàgina {{current}} de {{total}}",
     "error": "No s'ha pogut obrir aquest còmic. Potser s'ha mogut o eliminat; prova de tornar a escanejar la biblioteca.",
     "empty": "Aquest còmic no té pàgines."
+  },
+  "lock": {
+    "title": "lMangaloide està bloquejat",
+    "unlock": "Desbloqueja",
+    "reason": "Desbloqueja lMangaloide",
+    "setting": "Bloqueig biomètric",
+    "settingHint": "Demana l'empremta o la cara en obrir l'aplicació i cada vegada que hi tornis.",
+    "unavailable": "Configura abans una empremta o la cara als ajustos del dispositiu i permet que lMangaloide la faci servir.",
+    "error": "No s'ha pogut canviar el bloqueig. Torna-ho a provar."
   }
 }
