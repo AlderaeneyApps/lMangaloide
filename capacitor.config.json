@@ -1,0 +1,26 @@
+{
+  "appId": "com.alderaeney.lMangaloide",
+  "appName": "lMangaloide",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorSQLite": {
+      "iosDatabaseLocation": "Library/CapacitorDatabase",
+      "iosExcludeFromBackup": true,
+      "iosIsEncryption": true,
+      "iosKeychainPrefix": "com.alderaeney.lMangaloide",
+      "iosBiometric": {
+        "biometricAuth": false,
+        "biometricTitle": "Unlock lMangaloide"
+      },
+      "androidIsEncryption": true,
+      "androidBiometric": {
+        "biometricAuth": false,
+        "biometricTitle": "Unlock lMangaloide",
+        "biometricSubTitle": "Use your biometrics to open your library"
+      }
+    }
+  }
+}
