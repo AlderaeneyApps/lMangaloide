@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Inici"
+    "title": "Inici",
+    "search": {
+      "open": "Cerca en aquesta carpeta",
+      "close": "Tanca la cerca",
+      "noMatches": "Res en aquesta carpeta coincideix amb «{{term}}».",
+      "options": "Opcions de cerca",
+      "local": "Local (aquesta carpeta)",
+      "general": "General (totes les carpetes)",
+      "openGeneral": "Cerca a totes les carpetes",
+      "noMatchesGeneral": "Res a la teva biblioteca coincideix amb «{{term}}»."
+    }
   },
   "settings": {
     "title": "Configuració",

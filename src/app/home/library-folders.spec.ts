@@ -1,6 +1,6 @@
 import type { Comic } from '../models/comic.model';
 
-import { folderContents, libraryCollator } from './library-folders';
+import { filterContents, folderContents, libraryCollator, searchLibrary } from './library-folders';
 
 let nextId = 1;
 const comic = (relativePath: string): Comic => ({
@@ -65,5 +65,63 @@ describe('folderContents', () => {
   it('sorts by title, without the extension', () => {
     const contents = folderContents([comic('Vol 1 Extra.cbz'), comic('Vol 1.cbz')], [], collator);
     expect(contents.comics.map((c) => c.fileName)).toEqual(['Vol 1.cbz', 'Vol 1 Extra.cbz']);
+  });
+});
+
+describe('filterContents', () => {
+  const contents = {
+    folders: ['Berserk', 'Élan'],
+    comics: [comic('Saga 1.cbz'), comic('E\u0301lan vital.cbz')],
+  };
+  const names = (term: string) => {
+    const found = filterContents(contents, term);
+    return [...found.folders, ...found.comics.map((c) => c.fileName)];
+  };
+
+  it('finds folders and comics by any part of their name, ignoring case', () => {
+    expect(names('SER')).toEqual(['Berserk']);
+    expect(names('aga')).toEqual(['Saga 1.cbz']);
+  });
+
+  it('ignores accents, however the file system stores them', () => {
+    expect(names('elan')).toEqual(['Élan', 'E\u0301lan vital.cbz']);
+    expect(names('élan')).toEqual(['Élan', 'E\u0301lan vital.cbz']);
+  });
+
+  it("doesn't match the extension, which isn't shown", () => {
+    expect(names('cbz')).toEqual([]);
+  });
+
+  it('keeps everything when the term is blank', () => {
+    expect(filterContents(contents, '  ')).toBe(contents);
+  });
+});
+
+describe('searchLibrary', () => {
+  const library = [
+    comic('Vol 1.cbz'),
+    comic('Manga/Berserk/Vol 10.cbz'),
+    comic('Manga/Berserk/Vol 2.cbz'),
+    comic('Comics/Berserk/Vol 2.cbz'),
+    comic('Manga/Berserk guide.cbz'),
+  ];
+  const find = (term: string) => {
+    const found = searchLibrary(library, term, libraryCollator('en'));
+    return { folders: found.folders.map((f) => f.join('/')), comics: found.comics.map((c) => c.relativePath) };
+  };
+
+  it('finds comics in any folder, by title', () => {
+    expect(find('VOL')).toEqual({
+      folders: [],
+      comics: ['Vol 1.cbz', 'Comics/Berserk/Vol 2.cbz', 'Manga/Berserk/Vol 2.cbz', 'Manga/Berserk/Vol 10.cbz'],
+    });
+  });
+
+  it('finds folders at any depth once each, but not what they hold', () => {
+    expect(find('berserk')).toEqual({
+      folders: ['Comics/Berserk', 'Manga/Berserk'],
+      comics: ['Manga/Berserk guide.cbz'],
+    });
+    expect(find('manga')).toEqual({ folders: ['Manga'], comics: [] });
   });
 });

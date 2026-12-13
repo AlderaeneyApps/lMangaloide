@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Hem"
+    "title": "Hem",
+    "search": {
+      "open": "Sök i den här mappen",
+      "close": "Stäng sökningen",
+      "noMatches": "Inget i den här mappen matchar ”{{term}}”.",
+      "options": "Sökalternativ",
+      "local": "Lokal (den här mappen)",
+      "general": "Allmän (alla mappar)",
+      "openGeneral": "Sök i alla mappar",
+      "noMatchesGeneral": "Inget i ditt bibliotek matchar ”{{term}}”."
+    }
   },
   "settings": {
     "title": "Inställningar",

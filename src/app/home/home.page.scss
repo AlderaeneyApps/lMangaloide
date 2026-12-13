@@ -40,7 +40,24 @@
   color: var(--ion-color-medium);
   text-align: center;
 
+  // The name searched for can be long, without a space to break at.
+  p {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   ion-icon {
     font-size: 64px;
+  }
+}
+
+// Wide enough for the options in every language; with large text they wrap.
+ion-popover {
+  --width: min(300px, calc(100vw - 32px));
+  // iOS's dark menus are as black as the page behind them: a lighter shade sets them apart.
+  --background: var(--ion-background-color-step-100, var(--ion-item-background, #fff));
+
+  ion-item {
+    --background: transparent;
   }
 }

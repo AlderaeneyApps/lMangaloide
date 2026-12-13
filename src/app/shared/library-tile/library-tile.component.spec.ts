@@ -35,6 +35,17 @@ describe('LibraryTileComponent', () => {
     expect(render('back', 'Back').querySelector<HTMLElement & { name?: string }>('ion-icon')?.name).toBe('arrow-back');
   });
 
+  it('shows the folder it is in only when given', () => {
+    const fixture = TestBed.createComponent(LibraryTileComponent);
+    fixture.componentRef.setInput('name', 'Vol 1.cbz');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.location')).toBeNull();
+
+    fixture.componentRef.setInput('location', 'Manga / Berserk');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.location').textContent.trim()).toBe('Manga / Berserk');
+  });
+
   it('only strips a final .cbz', () => {
     expect(comicTitle('a.cbz.cbz')).toBe('a.cbz');
     expect(comicTitle('Vol 1.zip')).toBe('Vol 1.zip');

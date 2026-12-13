@@ -89,7 +89,12 @@ export class ReaderPage implements OnDestroy {
   /** Page index → URL of its image, once copied out of the archive. */
   protected readonly pageUrls = signal<ReadonlyMap<number, string>>(new Map());
   protected readonly status = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
-  protected readonly controlsVisible = signal(true);
+  /** Infinite scroll opens with just the pages; a tap brings the controls up. */
+  protected readonly controlsVisible = signal(this.mode !== ReaderMode.InfiniteScroll);
+  /** The top bar also shows when the comic can't be read, as the way back. */
+  protected readonly topBarVisible = computed(
+    () => this.controlsVisible() || this.status() === 'empty' || this.status() === 'error',
+  );
   /** How magnified the pages are: 1, or ZOOM after a double tap. */
   protected readonly zoom = signal(1);
   /** The page slider runs the way the pages turn. */
@@ -146,7 +151,7 @@ export class ReaderPage implements OnDestroy {
     });
 
     effect(() => {
-      const visible = this.controlsVisible();
+      const visible = this.topBarVisible();
       if (Capacitor.isNativePlatform()) {
         void (visible ? StatusBar.show() : StatusBar.hide()).catch(() => undefined);
       }

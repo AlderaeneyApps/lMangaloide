@@ -1,7 +1,57 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>{{ folderName() ?? ('home.title' | transloco) }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        data-testid="search-toggle"
+        [attr.aria-label]="(isSearching() ? 'home.search.close' : searchLabel()) | transloco"
+        (click)="toggleSearch()"
+      >
+        <ion-icon slot="icon-only" [name]="isSearching() ? 'close' : 'search'" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
+  @if (isSearching()) {
+  <ion-toolbar>
+    <ion-searchbar
+      data-testid="search-bar"
+      [placeholder]="searchLabel() | transloco"
+      [value]="search()"
+      (ionInput)="onSearch($event.detail.value)"
+    />
+    <ion-buttons slot="end">
+      <ion-button
+        id="search-options"
+        data-testid="search-options"
+        aria-haspopup="true"
+        [attr.aria-label]="'home.search.options' | transloco"
+      >
+        <ion-icon slot="icon-only" name="settings-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-popover trigger="search-options" [dismissOnSelect]="true">
+      <ng-template>
+        <ion-radio-group
+          data-testid="search-scope"
+          [attr.aria-label]="'home.search.options' | transloco"
+          [value]="searchScope()"
+          (ionChange)="onSearchScopeChange($event)"
+        >
+          <ion-item>
+            <ion-radio class="ion-text-wrap" value="folder" justify="space-between"
+              >{{ 'home.search.local' | transloco }}</ion-radio
+            >
+          </ion-item>
+          <ion-item lines="none">
+            <ion-radio class="ion-text-wrap" value="library" justify="space-between"
+              >{{ 'home.search.general' | transloco }}</ion-radio
+            >
+          </ion-item>
+        </ion-radio-group>
+      </ng-template>
+    </ion-popover>
+  </ion-toolbar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true">
@@ -18,18 +68,33 @@
   </div>
   } @else {
   <div class="grid" data-testid="library-grid">
-    @if (path().length > 0) {
+    @if (path().length > 0 && !searchesLibrary()) {
     <app-library-tile kind="back" [name]="'common.back' | transloco" data-testid="tile-back" (click)="up()" />
-    } @for (folder of contents().folders; track folder) {
-    <app-library-tile kind="folder" [name]="folder" data-testid="tile-folder" (click)="open(folder)" />
-    } @for (comic of contents().comics; track comic.id) {
+    } @for (folder of shown().folders; track folder.join('/')) {
+    <app-library-tile
+      kind="folder"
+      [name]="folder.at(-1)!"
+      [location]="searchesLibrary() ? locationOf(folder) : null"
+      data-testid="tile-folder"
+      (click)="open(folder)"
+    />
+    } @for (comic of shown().comics; track comic.id) {
     <app-library-tile
       [name]="comic.fileName"
       [cover]="covers().get(comic.id) ?? null"
+      [location]="searchesLibrary() ? locationOf(comic.relativePath.split('/')) : null"
       data-testid="tile-comic"
       (click)="read(comic)"
     />
     }
   </div>
-  }
+  @if (noMatches()) {
+  <div class="empty" role="status" data-testid="search-empty">
+    <ion-icon name="search" aria-hidden="true"></ion-icon>
+    <p>
+      {{ (searchesLibrary() ? 'home.search.noMatchesGeneral' : 'home.search.noMatches') | transloco: { term:
+      search()?.trim() } }}
+    </p>
+  </div>
+  } }
 </ion-content>

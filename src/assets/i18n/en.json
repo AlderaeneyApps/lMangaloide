@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Home"
+    "title": "Home",
+    "search": {
+      "open": "Search in this folder",
+      "close": "Close search",
+      "noMatches": "Nothing in this folder matches “{{term}}”.",
+      "options": "Search options",
+      "local": "Local (this folder)",
+      "general": "General (all folders)",
+      "openGeneral": "Search in all folders",
+      "noMatchesGeneral": "Nothing in your library matches “{{term}}”."
+    }
   },
   "settings": {
     "title": "Settings",

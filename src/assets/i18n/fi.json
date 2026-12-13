@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Koti"
+    "title": "Koti",
+    "search": {
+      "open": "Hae tästä kansiosta",
+      "close": "Sulje haku",
+      "noMatches": "Mikään tässä kansiossa ei vastaa hakua ”{{term}}”.",
+      "options": "Hakuasetukset",
+      "local": "Paikallinen (tämä kansio)",
+      "general": "Yleinen (kaikki kansiot)",
+      "openGeneral": "Hae kaikista kansioista",
+      "noMatchesGeneral": "Mikään kirjastossasi ei vastaa hakua ”{{term}}”."
+    }
   },
   "settings": {
     "title": "Asetukset",

@@ -104,6 +104,7 @@ describe('ReaderPage', () => {
   }
 
   const zoomOf = (testId: string) => query(testId)!.style.getPropertyValue('--zoom') || '1';
+  const top = () => fixture.nativeElement.querySelector('.controls.top') as HTMLElement;
   const bottom = () => fixture.nativeElement.querySelector('.controls.bottom') as HTMLElement;
 
   /** Turns the phone: gives the reading area a new width and tells the reader about it. */
@@ -274,14 +275,38 @@ describe('ReaderPage', () => {
       expect(pageNumber()).toBe('5 / 10');
     });
 
+    it('opens with the controls hidden until a tap', async () => {
+      await create(ReaderMode.InfiniteScroll);
+      expect(top().classList).toContain('hidden');
+      expect(bottom().classList).toContain('hidden');
+
+      await tap(150, 'scroller');
+      expect(top().classList).not.toContain('hidden');
+      expect(bottom().classList).not.toContain('hidden');
+    });
+
+    it('keeps the controls hidden while the comic loads', async () => {
+      plugin.openComic.mockReturnValueOnce(new Promise(() => undefined));
+      await create(ReaderMode.InfiniteScroll);
+      expect(query('scroller')).toBeNull();
+      expect(top().classList).toContain('hidden');
+    });
+
+    it('shows the top bar when the comic cannot be opened', async () => {
+      plugin.openComic.mockRejectedValueOnce(new Error('gone'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await create(ReaderMode.InfiniteScroll);
+      expect(top().classList).not.toContain('hidden');
+    });
+
     it('zooms the pages with a double tap and toggles the controls with a single one', async () => {
       await create(ReaderMode.InfiniteScroll);
       await doubleTap(150, 'scroller');
       expect(zoomOf('scroller')).toBe('2.5');
-      expect(bottom().classList).not.toContain('hidden');
+      expect(bottom().classList).toContain('hidden');
 
       await tap(150, 'scroller');
-      expect(bottom().classList).toContain('hidden');
+      expect(bottom().classList).not.toContain('hidden');
 
       await doubleTap(150, 'scroller');
       expect(zoomOf('scroller')).toBe('1');

@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Hjem"
+    "title": "Hjem",
+    "search": {
+      "open": "Søg i denne mappe",
+      "close": "Luk søgning",
+      "noMatches": "Intet i denne mappe matcher “{{term}}”.",
+      "options": "Søgeindstillinger",
+      "local": "Lokal (denne mappe)",
+      "general": "Generel (alle mapper)",
+      "openGeneral": "Søg i alle mapper",
+      "noMatchesGeneral": "Intet i dit bibliotek matcher “{{term}}”."
+    }
   },
   "settings": {
     "title": "Indstillinger",

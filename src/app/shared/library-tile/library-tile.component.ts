@@ -24,6 +24,9 @@ export class LibraryTileComponent {
   /** A comic's first page as an image URL; a placeholder is shown without one. */
   readonly cover = input<string | null>(null);
 
+  /** The folder it is in, shown under the name, e.g. for search results from anywhere in the library. */
+  readonly location = input<string | null>(null);
+
   protected readonly label = computed(() => (this.kind() === 'comic' ? comicTitle(this.name()) : this.name()));
   protected readonly icon = computed(() => {
     switch (this.kind()) {

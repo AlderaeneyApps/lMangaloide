@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "首页"
+    "title": "首页",
+    "search": {
+      "open": "在此文件夹中搜索",
+      "close": "关闭搜索",
+      "noMatches": "此文件夹中没有与“{{term}}”匹配的内容。",
+      "options": "搜索选项",
+      "local": "本地（此文件夹）",
+      "general": "全局（所有文件夹）",
+      "openGeneral": "在所有文件夹中搜索",
+      "noMatchesGeneral": "书库中没有与“{{term}}”匹配的内容。"
+    }
   },
   "settings": {
     "title": "设置",

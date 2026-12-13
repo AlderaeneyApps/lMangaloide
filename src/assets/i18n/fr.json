@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Accueil"
+    "title": "Accueil",
+    "search": {
+      "open": "Rechercher dans ce dossier",
+      "close": "Fermer la recherche",
+      "noMatches": "Rien dans ce dossier ne correspond à « {{term}} ».",
+      "options": "Options de recherche",
+      "local": "Locale (ce dossier)",
+      "general": "Générale (tous les dossiers)",
+      "openGeneral": "Rechercher dans tous les dossiers",
+      "noMatchesGeneral": "Rien dans votre bibliothèque ne correspond à « {{term}} »."
+    }
   },
   "settings": {
     "title": "Paramètres",

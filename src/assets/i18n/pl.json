@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Główna"
+    "title": "Główna",
+    "search": {
+      "open": "Szukaj w tym folderze",
+      "close": "Zamknij wyszukiwanie",
+      "noMatches": "Nic w tym folderze nie pasuje do „{{term}}”.",
+      "options": "Opcje wyszukiwania",
+      "local": "Lokalne (ten folder)",
+      "general": "Ogólne (wszystkie foldery)",
+      "openGeneral": "Szukaj we wszystkich folderach",
+      "noMatchesGeneral": "Nic w twojej bibliotece nie pasuje do „{{term}}”."
+    }
   },
   "settings": {
     "title": "Ustawienia",

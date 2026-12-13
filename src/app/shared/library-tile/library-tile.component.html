@@ -6,5 +6,10 @@
       <ion-icon [name]="icon()" aria-hidden="true"></ion-icon>
     }
   </span>
-  <span class="name">{{ label() }}</span>
+  <span class="caption">
+    <span class="name">{{ label() }}</span>
+    @if (location()) {
+      <span class="location">{{ location() }}</span>
+    }
+  </span>
 </button>

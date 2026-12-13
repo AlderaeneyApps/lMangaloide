@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Startseite"
+    "title": "Startseite",
+    "search": {
+      "open": "In diesem Ordner suchen",
+      "close": "Suche schließen",
+      "noMatches": "Nichts in diesem Ordner entspricht „{{term}}“.",
+      "options": "Suchoptionen",
+      "local": "Lokal (dieser Ordner)",
+      "general": "Allgemein (alle Ordner)",
+      "openGeneral": "In allen Ordnern suchen",
+      "noMatchesGeneral": "Nichts in deiner Bibliothek entspricht „{{term}}“."
+    }
   },
   "settings": {
     "title": "Einstellungen",

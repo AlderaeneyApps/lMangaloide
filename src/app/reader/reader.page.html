@@ -57,7 +57,7 @@
   </div>
   } }
 
-  <div class="controls top" [class.hidden]="!controlsVisible() && status() === 'ready'">
+  <div class="controls top" [class.hidden]="!topBarVisible()">
     <ion-toolbar>
       <ion-buttons slot="start">
         <ion-back-button defaultHref="/tabs/home" [text]="''"></ion-back-button>

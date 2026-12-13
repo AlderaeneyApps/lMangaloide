@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "ホーム"
+    "title": "ホーム",
+    "search": {
+      "open": "このフォルダ内を検索",
+      "close": "検索を閉じる",
+      "noMatches": "このフォルダには「{{term}}」に一致するものがありません。",
+      "options": "検索オプション",
+      "local": "ローカル（このフォルダ）",
+      "general": "全体（すべてのフォルダ）",
+      "openGeneral": "すべてのフォルダを検索",
+      "noMatchesGeneral": "ライブラリには「{{term}}」に一致するものがありません。"
+    }
   },
   "settings": {
     "title": "設定",

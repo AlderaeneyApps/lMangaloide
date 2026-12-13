@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "首頁"
+    "title": "首頁",
+    "search": {
+      "open": "在此資料夾中搜尋",
+      "close": "關閉搜尋",
+      "noMatches": "此資料夾中沒有符合「{{term}}」的內容。",
+      "options": "搜尋選項",
+      "local": "本地（此資料夾）",
+      "general": "全域（所有資料夾）",
+      "openGeneral": "在所有資料夾中搜尋",
+      "noMatchesGeneral": "書庫中沒有符合「{{term}}」的內容。"
+    }
   },
   "settings": {
     "title": "設定",

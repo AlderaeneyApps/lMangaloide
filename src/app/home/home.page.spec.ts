@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import type { GestureConfig } from '@ionic/angular';
 import { GestureController, Platform } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Subscription } from 'rxjs';
 
 import type { Comic } from '../models/comic.model';
 import { ComicsService } from '../services/comics.service';
@@ -52,7 +53,21 @@ describe('HomePage', () => {
       imports: [
         HomePage,
         TranslocoTestingModule.forRoot({
-          langs: { en: { home: { title: 'Home' }, common: { back: 'Back' } } },
+          langs: {
+            en: {
+              home: {
+                title: 'Home',
+                search: {
+                  open: 'Search',
+                  openGeneral: 'Search all',
+                  close: 'Close',
+                  noMatches: 'No {{term}}',
+                  noMatchesGeneral: 'No {{term}} anywhere',
+                },
+              },
+              common: { back: 'Back' },
+            },
+          },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
@@ -131,6 +146,187 @@ describe('HomePage', () => {
     await clickTile('Back');
     expect(title()).toBe('Home');
     expect(tiles()[0]).toEqual({ kind: 'folder', name: 'Comics' });
+  });
+
+  describe('search', () => {
+    const toggle = (): HTMLElement => fixture.nativeElement.querySelector('[data-testid="search-toggle"]');
+    /** Ionic hands the label over to the native button inside. */
+    const label = () => toggle().shadowRoot!.querySelector('button')!.getAttribute('aria-label');
+    const bar = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="search-bar"]');
+    const noMatches = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="search-empty"]');
+    const names = () => tiles().map((tile) => tile.name);
+
+    async function clickToggle(): Promise<void> {
+      toggle().click();
+      await settle();
+    }
+
+    async function type(value: string): Promise<void> {
+      bar()!.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+      await settle();
+    }
+
+    it('opens a search bar under the header bar, with the whole folder still shown', async () => {
+      await create();
+      expect(bar()).toBeNull();
+      expect(label()).toBe('Search');
+
+      await clickToggle();
+      expect(bar()!.closest('ion-toolbar')!.previousElementSibling!.contains(toggle())).toBe(true);
+      await vi.waitFor(() => expect(label()).toBe('Close'));
+      expect(names()).toEqual(['Comics', 'Manga', 'Single']);
+    });
+
+    it('filters the folders and comics of the folder shown, ignoring case', async () => {
+      await create();
+      await clickToggle();
+      await type('MANG');
+      expect(names()).toEqual(['Manga']);
+      await type('sing');
+      expect(names()).toEqual(['Single']);
+      expect(noMatches()).toBeNull();
+    });
+
+    it('says so when nothing matches, without looking inside subfolders', async () => {
+      await create();
+      await clickToggle();
+      await type('Akira');
+      expect(names()).toEqual([]);
+      expect(noMatches()!.textContent).toContain('No Akira');
+    });
+
+    it('clears the search when closed', async () => {
+      await create();
+      await clickToggle();
+      await type('nothing');
+      await clickToggle();
+      expect(bar()).toBeNull();
+      expect(noMatches()).toBeNull();
+      expect(names()).toEqual(['Comics', 'Manga', 'Single']);
+
+      await clickToggle();
+      expect(names()).toEqual(['Comics', 'Manga', 'Single']);
+    });
+
+    it('closes when going into a folder or back up', async () => {
+      await create();
+      await clickToggle();
+      await type('manga');
+      await clickTile('Manga');
+      expect(bar()).toBeNull();
+      expect(names()).toEqual(['Back', 'Berserk', 'Akira']);
+
+      await clickToggle();
+      await type('akira');
+      expect(names()).toEqual(['Back', 'Akira']);
+      await clickTile('Back');
+      expect(bar()).toBeNull();
+      expect(names()).toEqual(['Comics', 'Manga', 'Single']);
+    });
+
+    it("closes with Android's back button before going up a folder", async () => {
+      await create();
+      let back: ((next: () => void) => void) | undefined;
+      vi.spyOn(TestBed.inject(Platform).backButton, 'subscribeWithPriority').mockImplementation((_, callback) => {
+        back = callback as typeof back;
+        return new Subscription();
+      });
+      fixture.componentInstance.ionViewDidEnter();
+      const leave = vi.fn();
+      await clickTile('Manga');
+      await clickToggle();
+
+      back!(leave);
+      await settle();
+      expect(bar()).toBeNull();
+      expect(title()).toBe('Manga');
+
+      back!(leave);
+      await settle();
+      expect(title()).toBe('Home');
+      expect(leave).not.toHaveBeenCalled();
+    });
+
+    describe('in the whole library', () => {
+      /** The menu, which Ionic moves out of the page while it is open. */
+      const menu = () => document.querySelector<HTMLElement & { value: string }>('[data-testid="search-scope"]');
+      const locations = () =>
+        [...fixture.nativeElement.querySelectorAll('app-library-tile')].map(
+          (tile: HTMLElement) => tile.querySelector('.location')?.textContent?.trim() ?? null,
+        );
+
+      async function chooseScope(value: string): Promise<void> {
+        fixture.nativeElement.querySelector('[data-testid="search-options"]').click();
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(menu()).not.toBeNull();
+        });
+        menu()!.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
+        await settle();
+      }
+
+      afterEach(() => document.querySelectorAll('ion-popover').forEach((popover) => popover.remove()));
+
+      it('searches the folder shown unless the menu says otherwise', async () => {
+        await create();
+        await clickToggle();
+        await type('vol');
+        expect(names()).toEqual([]);
+
+        await chooseScope('library');
+        expect(names()).toEqual(['Vol 2', 'Vol 10']);
+        expect(locations()).toEqual(['Manga / Berserk', 'Manga / Berserk']);
+
+        await chooseScope('folder');
+        expect(names()).toEqual([]);
+      });
+
+      it('finds comics and folders outside the folder shown, and opens them there', async () => {
+        await create();
+        await clickTile('Comics');
+        await clickToggle();
+        await chooseScope('library');
+        expect(names()).toEqual(['Back', 'Saga']);
+
+        await type('s');
+        expect(names()).toEqual(['Berserk', 'Comics', 'Saga', 'Single']);
+        expect(locations()).toEqual(['Manga', null, 'Comics', null]);
+
+        await clickTile('Berserk');
+        expect(bar()).toBeNull();
+        expect(title()).toBe('Berserk');
+        expect(names()).toEqual(['Back', 'Vol 2', 'Vol 10']);
+        await clickTile('Back');
+        expect(title()).toBe('Manga');
+      });
+
+      it('loads the covers of what it finds', async () => {
+        await create();
+        await clickToggle();
+        await chooseScope('library');
+        await type('akira');
+        await vi.waitFor(() => expect(comics.getCovers).toHaveBeenLastCalledWith([4]));
+      });
+
+      it('says so when nothing matches anywhere', async () => {
+        await create();
+        await clickToggle();
+        await chooseScope('library');
+        await type('xyz');
+        expect(noMatches()!.textContent).toContain('No xyz anywhere');
+      });
+    });
+
+    it('stays open when a scan ends in the same folder', async () => {
+      await create();
+      await clickToggle();
+      await type('single');
+      state.set({ phase: 'listing' });
+      await settle();
+      state.set({ phase: 'done', total: 5, added: 0, removed: 0, damaged: 0 });
+      await settle();
+      expect(names()).toEqual(['Single']);
+    });
   });
 
   describe('swipe back on iOS', () => {

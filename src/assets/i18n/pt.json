@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Início"
+    "title": "Início",
+    "search": {
+      "open": "Pesquisar nesta pasta",
+      "close": "Fechar pesquisa",
+      "noMatches": "Nada nesta pasta corresponde a “{{term}}”.",
+      "options": "Opções de pesquisa",
+      "local": "Local (esta pasta)",
+      "general": "Geral (todas as pastas)",
+      "openGeneral": "Pesquisar em todas as pastas",
+      "noMatchesGeneral": "Nada na sua biblioteca corresponde a “{{term}}”."
+    }
   },
   "settings": {
     "title": "Configurações",

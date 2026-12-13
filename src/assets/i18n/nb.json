@@ -1,6 +1,16 @@
 {
   "home": {
-    "title": "Hjem"
+    "title": "Hjem",
+    "search": {
+      "open": "Søk i denne mappen",
+      "close": "Lukk søk",
+      "noMatches": "Ingenting i denne mappen samsvarer med «{{term}}».",
+      "options": "Søkealternativer",
+      "local": "Lokalt (denne mappen)",
+      "general": "Generelt (alle mapper)",
+      "openGeneral": "Søk i alle mapper",
+      "noMatchesGeneral": "Ingenting i biblioteket ditt samsvarer med «{{term}}»."
+    }
   },
   "settings": {
     "title": "Innstillinger",
