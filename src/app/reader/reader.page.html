@@ -4,7 +4,7 @@
   } @case ('ready') { @if (mode === ReaderMode.Paginated) {
   <div
     #pager
-    class="pager"
+    class="viewport pager"
     data-testid="pager"
     [class.zoomed]="zoom() !== 1"
     [class.ignore-notch]="ignoreNotch()"
@@ -25,7 +25,7 @@
   } @else {
   <div
     #scroller
-    class="scroller"
+    class="viewport scroller"
     data-testid="scroller"
     tabindex="0"
     [class.zoomed]="zoom() !== 1"
@@ -37,17 +37,17 @@
     (keyup.enter)="toggleControls()"
   >
     <div class="strip">
-    @for (index of pageIndexes(); track index) {
-    <div class="page" [attr.data-index]="index">
-      @if (pageUrls().get(index); as url) {
-      <img
-        [src]="url"
-        [alt]="'reader.page' | transloco: { current: index + 1, total: pageCount() }"
-        (load)="onPageLoaded($event)"
-      />
+      @for (index of pageIndexes(); track index) {
+      <div class="page" [attr.data-index]="index">
+        @if (pageUrls().get(index); as url) {
+        <img
+          [src]="url"
+          [alt]="'reader.page' | transloco: { current: index + 1, total: pageCount() }"
+          (load)="onPageLoaded($event)"
+        />
+        }
+      </div>
       }
-    </div>
-    }
     </div>
   </div>
   } } @default {

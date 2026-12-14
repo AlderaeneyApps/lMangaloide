@@ -144,6 +144,30 @@ describe('ReaderPage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   describe('page by page', () => {
+    it('skips opening when the lookup finishes after leaving', async () => {
+      let finish!: () => void;
+      comics.getById.mockImplementationOnce(() => new Promise<Comic>((resolve) => (finish = () => resolve(comic))));
+      await create(ReaderMode.Paginated);
+      fixture.destroy();
+      finish();
+      await Promise.resolve();
+      expect(plugin.openComic).not.toHaveBeenCalled();
+    });
+
+    it('releases a late native open without requesting pages', async () => {
+      let finish!: () => void;
+      plugin.openComic.mockImplementationOnce(
+        () => new Promise<{ pageCount: number }>((resolve) => (finish = () => resolve({ pageCount: 10 }))),
+      );
+      await create(ReaderMode.Paginated);
+      fixture.destroy();
+      await Promise.resolve();
+      expect(plugin.closeComic).not.toHaveBeenCalled();
+      finish();
+      await vi.waitFor(() => expect(plugin.closeComic).toHaveBeenCalledTimes(1));
+      expect(plugin.getPage).not.toHaveBeenCalled();
+    });
+
     it('opens at the last page viewed, with the pages around it ready', async () => {
       await create(ReaderMode.Paginated);
 

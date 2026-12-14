@@ -41,6 +41,8 @@ export class LibraryService {
   private readonly comics = inject(ComicsService);
   private readonly settings = inject(SettingsService);
   private readonly _state = signal<ScanState>({ phase: 'idle' });
+  private choosing?: Promise<ChosenFolder | null>;
+  private switching?: Promise<void>;
   private scanning?: Promise<void>;
   /** Bumped to make the running scan stop at its next step. */
   private generation = 0;
@@ -63,7 +65,14 @@ export class LibraryService {
    * with its cover and progress, so the next scan rebuilds the library from the
    * new folder. Null if the user backs out.
    */
-  async chooseFolder(): Promise<ChosenFolder | null> {
+  chooseFolder(): Promise<ChosenFolder | null> {
+    this.choosing ??= this.pickFolder().finally(() => {
+      this.choosing = undefined;
+    });
+    return this.choosing;
+  }
+
+  private async pickFolder(): Promise<ChosenFolder | null> {
     const previous = this.settings.libraryFolder();
     let picked: { folder: string; name: string };
     try {
@@ -77,10 +86,12 @@ export class LibraryService {
 
     const changed = picked.folder !== previous;
     if (changed) {
-      await this.stopScan();
-      await this.settings.setLibraryFolder(picked.folder, picked.name);
-      await this.comics.removeAll();
-      this._state.set({ phase: 'idle' });
+      this.switching = this.switchFolder(picked.folder, picked.name);
+      try {
+        await this.switching;
+      } finally {
+        this.switching = undefined;
+      }
     } else if (picked.name !== this.settings.libraryFolderName()) {
       await this.settings.setLibraryFolder(picked.folder, picked.name);
     }
@@ -97,6 +108,12 @@ export class LibraryService {
    * started again.
    */
   scan(): Promise<void> {
+    if (this.switching) {
+      return this.switching.then(
+        () => this.scan(),
+        () => undefined,
+      );
+    }
     if (!this.scanning) {
       const run: Promise<void> = this.runScan(this.generation).finally(() => {
         if (this.scanning === run) {
@@ -108,10 +125,16 @@ export class LibraryService {
     return this.scanning;
   }
 
-  /** Stops the running scan, if any, and waits for it to finish its current step. */
-  private async stopScan(): Promise<void> {
+  private async switchFolder(folder: string, name: string): Promise<void> {
     this.generation++;
     await this.scanning;
+    try {
+      await this.settings.setLibraryFolder(folder, name);
+      this._state.set({ phase: 'idle' });
+    } catch (error) {
+      this._state.set({ phase: 'error', code: errorCode(error) });
+      throw error;
+    }
   }
 
   private async runScan(generation: number): Promise<void> {
@@ -124,7 +147,12 @@ export class LibraryService {
       }
 
       this._state.set({ phase: 'listing' });
-      const { comics: found } = await this.plugin.listComics({ folder });
+      const { comics: listed } = await this.plugin.listComics({ folder });
+      if (stopped()) {
+        return;
+      }
+      // A file path identifies one database row, even if a provider lists it twice.
+      const found = [...new Map(listed.map((file) => [file.location, file])).values()];
       const stored = new Map((await this.comics.getAll()).map((comic) => [comic.filePath, comic]));
       if (stopped()) {
         return;

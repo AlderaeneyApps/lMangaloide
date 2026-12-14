@@ -203,8 +203,7 @@ export class ReaderPage implements OnDestroy {
     // Zoomed in, a swipe pans the page instead of turning it. On iOS a swipe
     // from the left edge goes back to the library, so it doesn't turn either.
     const backSwipe = this.platform.is('ios') && startsSwipeBack(press.point.x);
-    const side =
-      this.zoom() === 1 && !backSwipe ? swipeSide(end.x - press.point.x, end.y - press.point.y) : null;
+    const side = this.zoom() === 1 && !backSwipe ? swipeSide(end.x - press.point.x, end.y - press.point.y) : null;
     if (side) {
       this.turn(side);
     }
@@ -355,12 +354,19 @@ export class ReaderPage implements OnDestroy {
   private async open(id: number): Promise<void> {
     try {
       const comic = await this.comics.getById(id);
+      if (this.closed) {
+        return;
+      }
       if (!comic) {
         this.status.set('error');
         return;
       }
-      this.comic.set(comic);
       const { pageCount } = await this.plugin.openComic({ location: comic.filePath });
+      if (this.closed) {
+        await this.releaseComic(comic.filePath);
+        return;
+      }
+      this.comic.set(comic);
       if (pageCount === 0) {
         this.status.set('empty');
         return;
@@ -371,6 +377,9 @@ export class ReaderPage implements OnDestroy {
       this.status.set('ready');
       afterNextRender(
         () => {
+          if (this.closed) {
+            return;
+          }
           if (this.mode === ReaderMode.InfiniteScroll) {
             this.startScrolling();
           }
@@ -497,6 +506,9 @@ export class ReaderPage implements OnDestroy {
     this.requested.add(index);
     try {
       const { path } = await this.plugin.getPage({ location: comic.filePath, index });
+      if (this.closed) {
+        return;
+      }
       const url = Capacitor.convertFileSrc(path);
       this.pageUrls.update((urls) => new Map(urls).set(index, url));
       if (this.mode === ReaderMode.Paginated) {
@@ -547,7 +559,11 @@ export class ReaderPage implements OnDestroy {
     await this.saveNow();
     const comic = this.comic();
     if (comic) {
-      await this.plugin.closeComic({ location: comic.filePath }).catch(() => undefined);
+      await this.releaseComic(comic.filePath);
     }
+  }
+
+  private async releaseComic(location: string): Promise<void> {
+    await this.plugin.closeComic({ location }).catch(() => undefined);
   }
 }

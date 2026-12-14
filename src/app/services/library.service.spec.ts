@@ -34,7 +34,6 @@ describe('LibraryService', () => {
     save: vi.fn(async () => undefined),
     updatePlaces: vi.fn(async () => undefined),
     removeAllExcept: vi.fn(async () => 0),
-    removeAll: vi.fn(async () => undefined),
     getPathsWithoutCover: vi.fn(async () => new Set<string>()),
     getBlacklist: vi.fn(async () => new Map<string, string>()),
     addToBlacklist: vi.fn(async () => undefined),
@@ -192,6 +191,35 @@ describe('LibraryService', () => {
     expect(comics.removeAllExcept).not.toHaveBeenCalled();
   });
 
+  it('counts and reads a repeated location only once', async () => {
+    plugin.listComics.mockResolvedValue({ comics: [file('a.cbz'), file('a.cbz')] });
+    await service.scan();
+    expect(comics.save).toHaveBeenCalledTimes(1);
+    expect(service.state()).toMatchObject({ phase: 'done', total: 1, added: 1 });
+  });
+
+  it('waits for the new folder before scanning again', async () => {
+    plugin.pickFolder.mockResolvedValueOnce({ folder: 'new', name: 'New' });
+    plugin.listComics.mockResolvedValue({ comics: [] });
+    let finish!: () => void;
+    settings.setLibraryFolder.mockImplementationOnce(
+      (folder) =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            libraryFolder.set(folder);
+            resolve();
+          };
+        }),
+    );
+    const choosing = service.chooseFolder();
+    await vi.waitFor(() => expect(settings.setLibraryFolder).toHaveBeenCalled());
+    const scan = service.scan();
+    expect(plugin.listComics).not.toHaveBeenCalled();
+    finish();
+    await Promise.all([choosing, scan]);
+    expect(plugin.listComics).toHaveBeenCalledWith({ folder: 'new' });
+  });
+
   it('joins a scan that is already running', async () => {
     plugin.listComics.mockResolvedValue({ comics: [] });
 
@@ -203,14 +231,16 @@ describe('LibraryService', () => {
     expect(plugin.listComics).toHaveBeenCalledTimes(1);
   });
 
-  it('saves a new folder and forgets the comics of the previous one', async () => {
+  it('shares one folder picker and saves the selection once', async () => {
     libraryFolder.set('content://tree/old');
     plugin.pickFolder.mockResolvedValueOnce({ folder: 'content://tree/comics', name: 'Comics' });
 
-    expect(await service.chooseFolder()).toEqual({ folder: 'content://tree/comics', name: 'Comics', changed: true });
+    const choosing = service.chooseFolder();
+    expect(service.chooseFolder()).toBe(choosing);
+    expect(await choosing).toEqual({ folder: 'content://tree/comics', name: 'Comics', changed: true });
+    expect(plugin.pickFolder).toHaveBeenCalledTimes(1);
     expect(plugin.pickFolder).toHaveBeenCalledWith({ current: 'content://tree/old' });
     expect(settings.setLibraryFolder).toHaveBeenCalledWith('content://tree/comics', 'Comics');
-    expect(comics.removeAll).toHaveBeenCalled();
   });
 
   it('keeps the library when the same folder is chosen again', async () => {
@@ -219,7 +249,6 @@ describe('LibraryService', () => {
     plugin.pickFolder.mockResolvedValueOnce({ folder: 'content://tree/comics', name: 'Comics' });
 
     expect(await service.chooseFolder()).toEqual(expect.objectContaining({ changed: false }));
-    expect(comics.removeAll).not.toHaveBeenCalled();
     expect(settings.setLibraryFolder).not.toHaveBeenCalled();
   });
 
@@ -227,7 +256,7 @@ describe('LibraryService', () => {
     plugin.pickFolder.mockRejectedValueOnce(Object.assign(new Error('cancelled'), { code: 'CANCELLED' }));
 
     expect(await service.chooseFolder()).toBeNull();
-    expect(comics.removeAll).not.toHaveBeenCalled();
+    expect(settings.setLibraryFolder).not.toHaveBeenCalled();
   });
 
   it('stops a running scan before switching folders, so nothing of the old folder is saved', async () => {
@@ -246,7 +275,6 @@ describe('LibraryService', () => {
     await Promise.all([scan, choosing]);
 
     expect(comics.save).not.toHaveBeenCalled();
-    expect(comics.removeAll).toHaveBeenCalled();
     expect(service.state()).toEqual({ phase: 'idle' });
   });
 });

@@ -150,11 +150,6 @@ export class ComicsService {
     return missing.length;
   }
 
-  /** Forgets every comic, with their covers and progress, and the blacklist, e.g. when the library moves to another folder. */
-  async removeAll(): Promise<void> {
-    await this.db.runAll([{ statement: 'DELETE FROM comics;' }, { statement: 'DELETE FROM comic_blacklist;' }]);
-  }
-
   /** The locations of the comics registered without a cover. */
   async getPathsWithoutCover(): Promise<Set<string>> {
     const rows = await this.db.query<{ file_path: string }>(

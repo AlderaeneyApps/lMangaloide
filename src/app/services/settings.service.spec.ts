@@ -89,9 +89,21 @@ describe('SettingsService', () => {
     expect(db.runAll).toHaveBeenCalledWith([
       expect.objectContaining({ values: [SettingKey.LibraryFolder, 'content://tree/manga'] }),
       expect.objectContaining({ values: [SettingKey.LibraryFolderName, 'Manga'] }),
+      { statement: 'DELETE FROM comics;' },
+      { statement: 'DELETE FROM comic_blacklist;' },
     ]);
     expect(service.libraryFolder()).toBe('content://tree/manga');
     expect(service.libraryFolderName()).toBe('Manga');
+  });
+
+  it('keeps the catalog on rename and publishes only committed changes', async () => {
+    await service.setLibraryFolder('old', 'Old');
+    await service.setLibraryFolder('old', 'Renamed');
+    expect(db.runAll).toHaveBeenLastCalledWith([expect.anything(), expect.anything()]);
+    db.runAll.mockRejectedValueOnce(new Error('disk full'));
+    await expect(service.setLibraryFolder('new', 'New')).rejects.toThrow('disk full');
+    expect(service.libraryFolder()).toBe('old');
+    expect(service.libraryFolderName()).toBe('Renamed');
   });
 
   it('does not change the signal when saving fails', async () => {

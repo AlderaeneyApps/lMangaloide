@@ -96,10 +96,16 @@ export class SettingsService {
   }
 
   async setLibraryFolder(folder: string, name: string): Promise<void> {
-    await this.db.runAll([
+    const folderSettings = [
       { statement: UPSERT, values: [SettingKey.LibraryFolder, folder] },
       { statement: UPSERT, values: [SettingKey.LibraryFolderName, name] },
-    ]);
+    ];
+    // Commit the folder and its catalog together. Renaming a folder keeps reading progress.
+    const reset =
+      folder !== this.libraryFolder()
+        ? [{ statement: 'DELETE FROM comics;' }, { statement: 'DELETE FROM comic_blacklist;' }]
+        : [];
+    await this.db.runAll([...folderSettings, ...reset]);
     this._libraryFolder.set(folder);
     this._libraryFolderName.set(name);
   }

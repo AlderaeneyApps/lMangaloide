@@ -270,10 +270,16 @@ export class HomePage implements OnDestroy {
     element.style.transform = '';
     if (goesBack) {
       this.up();
-      element.animate([{ transform: 'translateX(-30%)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], {
-        duration: 250,
-        easing,
-      });
+      element.animate(
+        [
+          { transform: 'translateX(-30%)', opacity: 0.6 },
+          { transform: 'none', opacity: 1 },
+        ],
+        {
+          duration: 250,
+          easing,
+        },
+      );
     }
   }
 

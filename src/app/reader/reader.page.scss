@@ -3,15 +3,13 @@
   color: #fff;
 }
 
-.pager,
-.scroller,
+.viewport,
 .message {
   position: absolute;
   inset: 0;
 }
 
-.pager,
-.scroller {
+.viewport {
   // Set by the reader on a double tap; the content grows and the box pans it.
   --zoom: 1;
   // Keeps pages clear of the notch when the phone is on its side. It grows with
@@ -19,11 +17,7 @@
   --inset-left: calc(var(--zoom) * var(--ion-safe-area-left, 0px));
   --inset-right: calc(var(--zoom) * var(--ion-safe-area-right, 0px));
 
-  &.ignore-notch {
-    --inset-left: 0px;
-    --inset-right: 0px;
-  }
-
+  touch-action: pan-y;
   outline: none;
   overflow: auto;
   overscroll-behavior: none;
@@ -32,26 +26,26 @@
   user-select: none;
   -webkit-user-select: none;
 
+  &.ignore-notch {
+    --inset-left: 0px;
+    --inset-right: 0px;
+  }
+
+  &.zoomed {
+    touch-action: pan-x pan-y;
+  }
+
   &::-webkit-scrollbar {
     display: none;
   }
 }
 
 .pager {
-  // Unzoomed the page doesn't scroll, and a sideways swipe turns it.
-  touch-action: pan-y;
-
-  &.zoomed {
-    touch-action: pan-x pan-y;
-  }
-
   .zoom {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--zoom) * 100%);
     height: calc(var(--zoom) * 100%);
-    padding: 0 var(--inset-right) 0 var(--inset-left);
   }
 
   img {
@@ -80,15 +74,11 @@
 .scroller {
   // The reader keeps the screen in place itself as pages load (see onPageLoaded).
   overflow-anchor: none;
-  touch-action: pan-y;
-
-  &.zoomed {
-    touch-action: pan-x pan-y;
-  }
 }
 
 // Zooming widens the whole strip; page heights follow their widths, so the
 // spot being read stays put.
+.pager .zoom,
 .strip {
   width: calc(var(--zoom) * 100%);
   padding: 0 var(--inset-right) 0 var(--inset-left);
@@ -132,12 +122,13 @@
   left: 0;
   right: 0;
   z-index: 10;
+  background: #000000bf;
   transition:
     opacity 150ms ease-out,
     transform 150ms ease-out;
 
   ion-toolbar {
-    --background: rgba(0, 0, 0, 0.75);
+    --background: #000000bf;
     --color: #fff;
     --border-width: 0;
   }
@@ -145,7 +136,6 @@
   &.top {
     top: 0;
     padding-top: var(--ion-safe-area-top, 0);
-    background: rgba(0, 0, 0, 0.75);
 
     &.hidden {
       transform: translateY(-100%);
@@ -155,7 +145,6 @@
   &.bottom {
     bottom: 0;
     padding-bottom: var(--ion-safe-area-bottom, 0);
-    background: rgba(0, 0, 0, 0.75);
 
     &.hidden {
       transform: translateY(100%);
@@ -172,12 +161,12 @@ ion-back-button {
   --color: #fff;
 }
 
-.slider {
+.slider,
+.page-number {
   padding: 0 16px;
 }
 
 .page-number {
-  padding: 0 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
