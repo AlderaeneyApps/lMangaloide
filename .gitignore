@@ -21,6 +21,7 @@ log.txt
 /.ionic
 /www
 /platforms
+/plugins/comic-library/android/build
 
 # Compiled output
 /dist
