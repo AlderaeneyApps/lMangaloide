@@ -40,7 +40,7 @@
       "error": "Noget gik galt under søgningen efter tegneserier.",
       "folderLost": "lMangaloide kan ikke længere åbne tegneseriemappen. Vælg den igen.",
       "hintAndroid": "Kun tegneserier tilføjet siden sidste scanning læses. Scanningen fortsætter, mens du bruger appen.",
-      "hintIos": "Føj .cbz-filer til mappen lMangaloide i appen Filer, og scan igen. Scanningen fortsætter, mens du bruger appen."
+      "hintIos": "Føj .cbz-, .zip-, .cbr- eller .rar-filer til mappen lMangaloide i appen Filer, og scan igen. Scanningen fortsætter, mens du bruger appen."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Din tegneseriemappe",
-      "description": "Vælg den mappe, hvor du gemmer dine .cbz-tegneserier, eller opret en ny. lMangaloide leder efter tegneserier i den og i alle dens undermapper.",
+      "description": "Vælg den mappe, hvor du gemmer dine .cbz-, .zip-, .cbr- eller .rar-tegneserier, eller opret en ny. lMangaloide leder efter tegneserier i den og i alle dens undermapper.",
       "choose": "Vælg mappe",
       "change": "Vælg en anden mappe",
       "error": "Mappen kunne ikke åbnes. Prøv igen."
@@ -68,8 +68,8 @@
       "listing": "Leder efter tegneserier …",
       "reading": "Læser tegneserie {{current}} af {{total}}",
       "found": "Fundne tegneserier: {{count}}",
-      "emptyIos": "Ingen tegneserier endnu. Kopiér dine .cbz-filer til mappen lMangaloide i appen Arkiver.",
-      "emptyAndroid": "Der blev ikke fundet nogen .cbz-tegneserier i denne mappe eller dens undermapper.",
+      "emptyIos": "Ingen tegneserier endnu. Kopiér dine .cbz-, .zip-, .cbr- eller .rar-filer til mappen lMangaloide i appen Arkiver.",
+      "emptyAndroid": "Der blev ikke fundet nogen .cbz-, .zip-, .cbr- eller .rar-tegneserier i denne mappe eller dens undermapper.",
       "error": "Noget gik galt under søgningen efter tegneserier."
     }
   },

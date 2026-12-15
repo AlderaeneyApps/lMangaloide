@@ -8,9 +8,9 @@ export enum ReaderMode {
 
 /** Which way pages turn in paginated mode. */
 export enum ReadingDirection {
-  /** Western comics: the next page is to the right. */
+  /** Swipe right or tap the left side to advance. */
   LeftToRight = 'ltr',
-  /** Manga: the next page is to the left. */
+  /** Swipe left or tap the right side to advance. */
   RightToLeft = 'rtl',
 }
 

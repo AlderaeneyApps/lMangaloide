@@ -40,7 +40,7 @@
       "error": "Something went wrong while looking for comics.",
       "folderLost": "lMangaloide can no longer open the comics folder. Choose it again.",
       "hintAndroid": "Only comics added since the last scan are read again. The scan keeps going while you use the app.",
-      "hintIos": "Add .cbz files to the lMangaloide folder in the Files app, then rescan. The scan keeps going while you use the app."
+      "hintIos": "Add .cbz, .zip, .cbr or .rar files to the lMangaloide folder in the Files app, then rescan. The scan keeps going while you use the app."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Your comics folder",
-      "description": "Choose the folder where you keep your .cbz comics, or create a new one. lMangaloide will look for comics in it and in all its subfolders.",
+      "description": "Choose the folder where you keep your .cbz, .zip, .cbr or .rar comics, or create a new one. lMangaloide will look for comics in it and in all its subfolders.",
       "choose": "Choose folder",
       "change": "Choose another folder",
       "error": "The folder couldn't be opened. Please try again."
@@ -68,8 +68,8 @@
       "listing": "Looking for comics…",
       "reading": "Reading comic {{current}} of {{total}}",
       "found": "Comics found: {{count}}",
-      "emptyIos": "No comics yet. Copy your .cbz files into the lMangaloide folder in the Files app.",
-      "emptyAndroid": "No .cbz comics were found in this folder or its subfolders.",
+      "emptyIos": "No comics yet. Copy your .cbz, .zip, .cbr or .rar files into the lMangaloide folder in the Files app.",
+      "emptyAndroid": "No .cbz, .zip, .cbr or .rar comics were found in this folder or its subfolders.",
       "error": "Something went wrong while looking for comics."
     }
   },

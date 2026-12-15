@@ -16,10 +16,14 @@ enum ComicReaderError: LocalizedError {
 /// for, out of the archive into the app's caches, where the web view can load
 /// them as files. One comic is open at a time; closing it deletes its pages.
 final class ComicReader {
+    private struct Page {
+        let path: String
+        let extract: (URL) throws -> Void
+    }
+
     private struct Session {
         let location: String
-        let archive: Archive
-        let pages: [Entry]
+        let pages: [Page]
         /// A new folder for every opening, so the web view never shows a page cached from another comic.
         let folder: URL
     }
@@ -55,7 +59,7 @@ final class ComicReader {
         if !FileManager.default.fileExists(atPath: file.path) {
             let partial = current.folder.appendingPathComponent("\(index).part")
             try? FileManager.default.removeItem(at: partial)
-            _ = try current.archive.extract(entry, to: partial, skipCRC32: true)
+            try entry.extract(partial)
             try FileManager.default.moveItem(at: partial, to: file)
         }
         return file.path
@@ -79,13 +83,32 @@ final class ComicReader {
         }
         close(nil)
 
-        let archive = try Archive(url: try library.resolve(location), accessMode: .read)
-        let pages = archive
-            .filter { $0.type == .file && ComicLibrary.isPage($0.path) }
-            .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+        let url = try library.resolve(location)
+        let pages: [Page]
+        if ComicLibrary.isRar(url) {
+            let archive = try RarArchive(url: url)
+            pages = archive.pages.map { page in
+                Page(path: page.path) { target in
+                    try Data().write(to: target)
+                    let output = try FileHandle(forWritingTo: target)
+                    defer { try? output.close() }
+                    try archive.extract(page) { try output.write(contentsOf: $0) }
+                }
+            }
+        } else {
+            let archive = try Archive(url: url, accessMode: .read)
+            pages = archive
+                .filter { $0.type == .file && ComicLibrary.isPage($0.path) }
+                .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+                .map { entry in
+                    Page(path: entry.path) { target in
+                        _ = try archive.extract(entry, to: target, skipCRC32: true)
+                    }
+                }
+        }
         let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let opened = Session(location: location, archive: archive, pages: pages, folder: folder)
+        let opened = Session(location: location, pages: pages, folder: folder)
         session = opened
         return opened
     }

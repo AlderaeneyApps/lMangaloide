@@ -32,7 +32,7 @@ import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
 
 import type { Comic } from '../models/comic.model';
-import { ReaderMode, ReadingDirection } from '../models/settings.model';
+import { ReaderMode } from '../models/settings.model';
 import { COMIC_LIBRARY } from '../native/comic-library';
 import { ComicsService } from '../services/comics.service';
 import { SettingsService } from '../services/settings.service';
@@ -99,9 +99,7 @@ export class ReaderPage implements OnDestroy {
   protected readonly zoom = signal(1);
   /** The page slider runs the way the pages turn. */
   protected readonly sliderDirection = computed(() =>
-    this.mode === ReaderMode.Paginated && this.settings.readingDirection() === ReadingDirection.RightToLeft
-      ? 'rtl'
-      : 'ltr',
+    this.mode === ReaderMode.Paginated && pageStep('left', this.settings.readingDirection()) === 1 ? 'rtl' : 'ltr',
   );
 
   private readonly requested = new Set<number>();

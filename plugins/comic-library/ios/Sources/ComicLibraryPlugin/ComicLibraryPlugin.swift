@@ -1,7 +1,7 @@
 import Capacitor
 import Foundation
 
-/// The comic library on iOS: `.cbz` files in the app's Documents folder, which the
+/// The comic library on iOS: comic archives in the app's Documents folder, which the
 /// Files app shows as "On My iPhone › lMangaloide" (see UIFileSharingEnabled in Info.plist).
 @objc(ComicLibraryPlugin)
 public class ComicLibraryPlugin: CAPPlugin, CAPBridgedPlugin {

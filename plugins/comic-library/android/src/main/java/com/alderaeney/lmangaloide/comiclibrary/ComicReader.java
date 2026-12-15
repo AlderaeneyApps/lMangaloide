@@ -3,22 +3,12 @@ package com.alderaeney.lmangaloide.comiclibrary;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.channels.FileChannel;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipFile;
 
 /**
  * The comic being read. Its pages are copied, one at a time as they are asked
@@ -27,28 +17,7 @@ import org.apache.commons.compress.archivers.zip.ZipFile;
  */
 class ComicReader {
 
-    private static class Session {
-
-        final String location;
-        final ParcelFileDescriptor descriptor;
-        final FileInputStream input;
-        final FileChannel channel;
-        final ZipFile zip;
-        final List<ZipArchiveEntry> pages;
-        /** A new folder for every opening, so the WebView never shows a page cached from another comic. */
-        final File folder;
-
-        Session(String location, ParcelFileDescriptor descriptor, FileInputStream input, FileChannel channel,
-                ZipFile zip, List<ZipArchiveEntry> pages, File folder) {
-            this.location = location;
-            this.descriptor = descriptor;
-            this.input = input;
-            this.channel = channel;
-            this.zip = zip;
-            this.pages = pages;
-            this.folder = folder;
-        }
-    }
+    private record Session(String location, ComicArchive archive, File folder) {}
 
     private final ContentResolver resolver;
     private final File root;
@@ -61,24 +30,21 @@ class ComicReader {
 
     /** Opens the comic (if it isn't open already) and returns its number of pages. */
     synchronized int open(String location) throws IOException {
-        return session(location).pages.size();
+        return session(location).archive.pages.size();
     }
 
     /** The absolute path of the page's image file, copying it out of the archive the first time. */
     synchronized String page(String location, int index) throws IOException {
         Session current = session(location);
-        if (index < 0 || index >= current.pages.size()) {
-            throw new IndexOutOfBoundsException("No page " + index + " in a comic of " + current.pages.size());
+        if (index < 0 || index >= current.archive.pages.size()) {
+            throw new IndexOutOfBoundsException("No page " + index + " in a comic of " + current.archive.pages.size());
         }
-        ZipArchiveEntry entry = current.pages.get(index);
-        File file = new File(current.folder, index + extension(entry.getName()));
+        ComicArchive.Page entry = current.archive.pages.get(index);
+        File file = new File(current.folder, index + extension(entry.name()));
         if (!file.exists()) {
             File partial = new File(current.folder, index + ".part");
-            try (InputStream in = current.zip.getInputStream(entry); OutputStream out = new FileOutputStream(partial)) {
-                byte[] buffer = new byte[64 * 1024];
-                for (int read; (read = in.read(buffer)) != -1; ) {
-                    out.write(buffer, 0, read);
-                }
+            try (OutputStream out = new FileOutputStream(partial)) {
+                entry.extract().writeTo(out);
             }
             if (!partial.renameTo(file)) {
                 throw new IOException("Could not save page " + index);
@@ -104,35 +70,12 @@ class ComicReader {
         }
         close(null);
 
-        ParcelFileDescriptor descriptor = resolver.openFileDescriptor(Uri.parse(location), "r");
-        if (descriptor == null) {
-            throw new IOException("Could not open " + location);
+        File folder = new File(root, UUID.randomUUID().toString());
+        if (!folder.mkdirs()) {
+            throw new IOException("Could not create " + folder);
         }
-        FileInputStream input = new FileInputStream(descriptor.getFileDescriptor());
-        FileChannel channel = input.getChannel();
-        try {
-            ZipFile zip = ZipFile.builder().setSeekableByteChannel(channel).get();
-            List<ZipArchiveEntry> pages = new ArrayList<>();
-            for (Enumeration<ZipArchiveEntry> entries = zip.getEntries(); entries.hasMoreElements(); ) {
-                ZipArchiveEntry entry = entries.nextElement();
-                if (!entry.isDirectory() && ComicLibrary.isPage(entry.getName())) {
-                    pages.add(entry);
-                }
-            }
-            Collections.sort(pages, (a, b) -> NaturalOrder.compare(a.getName(), b.getName()));
-            File folder = new File(root, UUID.randomUUID().toString());
-            if (!folder.mkdirs()) {
-                zip.close();
-                throw new IOException("Could not create " + folder);
-            }
-            session = new Session(location, descriptor, input, channel, zip, pages, folder);
-            return session;
-        } catch (IOException | RuntimeException e) {
-            channel.close();
-            input.close();
-            descriptor.close();
-            throw e;
-        }
+        session = new Session(location, new ComicArchive(resolver, Uri.parse(location)), folder);
+        return session;
     }
 
     /** The page's own extension, so the WebView knows how to show it. Never a path from the archive. */
@@ -145,10 +88,7 @@ class ComicReader {
 
     private static void closeQuietly(Session session) {
         try {
-            session.zip.close();
-            session.channel.close();
-            session.input.close();
-            session.descriptor.close();
+            session.archive.close();
         } catch (IOException ignored) {
             // Nothing more to do: the pages are deleted anyway.
         }

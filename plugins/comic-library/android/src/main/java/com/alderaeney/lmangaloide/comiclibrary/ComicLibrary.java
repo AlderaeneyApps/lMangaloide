@@ -8,25 +8,18 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
-import java.util.zip.CRC32;
 import java.util.zip.ZipException;
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipFile;
+import me.zhanghai.android.libarchive.ArchiveException;
 
 class ComicLibrary {
 
@@ -48,7 +41,7 @@ class ComicLibrary {
         }
     }
 
-    /** The file could be read, but it isn't a zip or its first page can't be decompressed. */
+    /** The file could be read, but it isn't a valid archive or its first page can't be decompressed. */
     static class DamagedException extends IOException {
 
         DamagedException(String message, Throwable cause) {
@@ -99,7 +92,7 @@ class ComicLibrary {
         return folder.getLastPathSegment();
     }
 
-    /** Every .cbz under the folder, depth first, each folder in natural name order. */
+    /** Every comic under the folder, depth first, each folder in natural name order. */
     List<ComicFile> listComics(Uri folder) {
         List<ComicFile> comics = new ArrayList<>();
         collect(folder, DocumentsContract.getTreeDocumentId(folder), "", comics);
@@ -111,39 +104,13 @@ class ComicLibrary {
      * Throws DamagedException if the file itself is at fault, rather than access to it.
      */
     String cover(Uri comic, int maxWidth) throws IOException {
-        try (
-            ParcelFileDescriptor descriptor = resolver.openFileDescriptor(comic, "r");
-            FileInputStream input = new FileInputStream(descriptor.getFileDescriptor());
-            FileChannel channel = input.getChannel()
-        ) {
-            byte[] page = firstPage(channel);
-            return page == null ? null : thumbnail(page, maxWidth);
-        }
-    }
-
-    private static byte[] firstPage(FileChannel channel) throws IOException {
-        try (ZipFile zip = ZipFile.builder().setSeekableByteChannel(channel).get()) {
-            ZipArchiveEntry first = null;
-            for (Enumeration<ZipArchiveEntry> entries = zip.getEntries(); entries.hasMoreElements(); ) {
-                ZipArchiveEntry entry = entries.nextElement();
-                if (!entry.isDirectory() && isPage(entry.getName()) &&
-                    (first == null || NaturalOrder.compare(entry.getName(), first.getName()) < 0)) {
-                    first = entry;
-                }
-            }
-            if (first == null) {
+        try (ComicArchive archive = new ComicArchive(resolver, comic)) {
+            if (archive.pages.isEmpty()) {
                 return null;
             }
-            byte[] bytes;
-            try (InputStream page = zip.getInputStream(first)) {
-                bytes = page.readAllBytes();
-            }
-            CRC32 checksum = new CRC32();
-            checksum.update(bytes);
-            if (checksum.getValue() != first.getCrc()) {
-                throw new ZipException("the first page doesn't match its checksum");
-            }
-            return bytes;
+            ByteArrayOutputStream page = new ByteArrayOutputStream();
+            archive.pages.get(0).extract().writeTo(page);
+            return thumbnail(page.toByteArray(), maxWidth);
         } catch (IOException | RuntimeException e) {
             if (isDamage(e)) {
                 throw new DamagedException(e.getMessage(), e);
@@ -152,13 +119,13 @@ class ComicLibrary {
         }
     }
 
-    /** Whether the error is about the zip's contents. Any other may be temporary, e.g. storage that was removed. */
+    /** Whether the error is about the archive's contents. Any other may be temporary, e.g. storage that was removed. */
     private static boolean isDamage(Throwable error) {
         if (error instanceof IllegalArgumentException) {
             return true; // How impossible sizes and offsets are reported.
         }
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ZipException || cause instanceof EOFException) {
+            if (cause instanceof ArchiveException || cause instanceof ZipException || cause instanceof EOFException) {
                 return true;
             }
         }
@@ -187,11 +154,16 @@ class ComicLibrary {
             String childPath = relativePath.isEmpty() ? child.name : relativePath + "/" + child.name;
             if (child.isFolder) {
                 collect(tree, child.id, childPath, comics);
-            } else if (child.name.toLowerCase(Locale.ROOT).endsWith(".cbz")) {
+            } else if (isComic(child.name)) {
                 Uri document = DocumentsContract.buildDocumentUriUsingTree(tree, child.id);
                 comics.add(new ComicFile(child.name, document.toString(), childPath, child.version));
             }
         }
+    }
+
+    static boolean isComic(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".cbz") || lower.endsWith(".zip") || lower.endsWith(".cbr") || lower.endsWith(".rar");
     }
 
     static boolean isPage(String path) {

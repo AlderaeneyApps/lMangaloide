@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { registerPlugin } from '@capacitor/core';
 
-/** A .cbz file found in the library. */
+/** A CBZ, ZIP, CBR or RAR file found in the library. */
 export interface ComicFile {
   /** File name, e.g. `Vol 1.cbz`. */
   name: string;
@@ -25,7 +25,7 @@ export interface ComicLibraryPlugin {
    */
   pickFolder(options?: { current?: string }): Promise<{ folder: string; name: string }>;
   /**
-   * Every .cbz in the library, depth first, each folder in natural name order.
+   * Every comic archive in the library, depth first, each folder in natural name order.
    * `folder` is the Android folder from pickFolder(); iOS ignores it.
    */
   listComics(options: { folder?: string }): Promise<{ comics: ComicFile[] }>;

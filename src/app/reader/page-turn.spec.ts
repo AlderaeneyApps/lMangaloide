@@ -9,14 +9,14 @@ describe('page turning', () => {
     expect(tapZone(290, 300)).toBe('right');
   });
 
-  it('reads right to left by default: the left side goes forward', () => {
-    expect(pageStep('left', ReadingDirection.RightToLeft)).toBe(1);
-    expect(pageStep('right', ReadingDirection.RightToLeft)).toBe(-1);
+  it('reads right to left by default: the right side goes forward', () => {
+    expect(pageStep('right', ReadingDirection.RightToLeft)).toBe(1);
+    expect(pageStep('left', ReadingDirection.RightToLeft)).toBe(-1);
   });
 
   it('inverts the sides when reading left to right', () => {
-    expect(pageStep('right', ReadingDirection.LeftToRight)).toBe(1);
-    expect(pageStep('left', ReadingDirection.LeftToRight)).toBe(-1);
+    expect(pageStep('left', ReadingDirection.LeftToRight)).toBe(1);
+    expect(pageStep('right', ReadingDirection.LeftToRight)).toBe(-1);
   });
 
   it('treats a swipe to the left as the right side, and the other way round', () => {

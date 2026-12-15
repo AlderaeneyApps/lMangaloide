@@ -66,6 +66,24 @@ describe('LibraryService', () => {
     service = TestBed.inject(LibraryService);
   });
 
+  it('indexes a mixed folder with its original locations and covers', async () => {
+    const files = ['cbz', 'ZIP', 'rar', 'Cbr'].map((ext) => file(`Series/Volume.${ext}`));
+    plugin.listComics.mockResolvedValue({ comics: files });
+
+    await service.scan();
+
+    expect(comics.save).toHaveBeenCalledTimes(files.length);
+    files.forEach(({ name, location, relativePath }, position) => {
+      expect(comics.save).toHaveBeenNthCalledWith(position + 1, {
+        fileName: name,
+        filePath: location,
+        relativePath,
+        coverImage: `data:${location}`,
+        position,
+      });
+    });
+  });
+
   it('saves every comic in the order the library lists them, with its cover', async () => {
     plugin.listComics.mockResolvedValue({ comics: [file('A/Vol 1.cbz'), file('A/Vol 2.cbz')] });
 

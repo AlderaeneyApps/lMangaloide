@@ -9,7 +9,7 @@ import { SettingsService } from './settings.service';
 /** Where a library scan is. */
 export type ScanState =
   | { phase: 'idle' }
-  /** Walking the folders for .cbz files. */
+  /** Walking the folders for comic archives. */
   | { phase: 'listing' }
   /** Reading each new comic's first page and saving it; `current` counts from 1. */
   | { phase: 'reading'; current: number; total: number; name: string }
@@ -99,7 +99,7 @@ export class LibraryService {
   }
 
   /**
-   * Brings the library up to date with its folder: new .cbz files are read
+   * Brings the library up to date with its folder: new comic archives are read
    * (name, location, first page) and saved, comics already stored are only
    * re-placed in library order, and those no longer there are forgotten. Files
    * that can't be decompressed are blacklisted: left out of the library, and not
@@ -238,7 +238,7 @@ export class LibraryService {
     }
   }
 
-  /** A .cbz without images, or that can't be read right now, is still listed, just without a cover. */
+  /** A comic without images, or that can't be read right now, is still listed, just without a cover. */
   private async readCover(location: string): Promise<{ image: string | null } | 'damaged'> {
     try {
       return await this.plugin.getCover({ location });

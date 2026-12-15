@@ -6,7 +6,7 @@ import { Platform } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import type { Comic } from '../models/comic.model';
-import { ReaderMode, ReadingDirection } from '../models/settings.model';
+import { DEFAULT_SETTINGS, ReaderMode, ReadingDirection } from '../models/settings.model';
 import { COMIC_LIBRARY } from '../native/comic-library';
 import { ComicsService } from '../services/comics.service';
 import { SettingsService } from '../services/settings.service';
@@ -36,7 +36,7 @@ describe('ReaderPage', () => {
     getById: vi.fn(async (): Promise<Comic | null> => comic),
     setLastViewedPage: vi.fn(async () => undefined),
   };
-  const readingDirection = signal(ReadingDirection.RightToLeft);
+  const readingDirection = signal(DEFAULT_SETTINGS.readingDirection);
   const ignoreNotch = signal(false);
   const settings = { readerMode: signal(ReaderMode.Paginated), readingDirection, ignoreNotch };
 
@@ -117,7 +117,7 @@ describe('ReaderPage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    readingDirection.set(ReadingDirection.RightToLeft);
+    readingDirection.set(DEFAULT_SETTINGS.readingDirection);
     ignoreNotch.set(false);
     // jsdom has no IntersectionObserver; the scroll mode only needs it to exist.
     vi.stubGlobal(
@@ -177,20 +177,22 @@ describe('ReaderPage', () => {
       expect(plugin.getPage.mock.calls.map(([options]) => options.index).sort()).toEqual([2, 3, 4, 5, 6]);
     });
 
-    it('turns forward with the left side when reading right to left', async () => {
+    it('turns forward with the right side when reading right to left', async () => {
       await create(ReaderMode.Paginated);
-      await tap(20);
-      expect(pageNumber()).toBe('6 / 10');
+      expect(fixture.nativeElement.querySelector('.slider').dir).toBe('ltr');
       await tap(280);
+      expect(pageNumber()).toBe('6 / 10');
+      await tap(20);
       expect(pageNumber()).toBe('5 / 10');
     });
 
-    it('turns forward with the right side when reading left to right', async () => {
+    it('turns forward with the left side when reading left to right', async () => {
       readingDirection.set(ReadingDirection.LeftToRight);
       await create(ReaderMode.Paginated);
-      await tap(280);
-      expect(pageNumber()).toBe('6 / 10');
+      expect(fixture.nativeElement.querySelector('.slider').dir).toBe('rtl');
       await tap(20);
+      expect(pageNumber()).toBe('6 / 10');
+      await tap(280);
       expect(pageNumber()).toBe('5 / 10');
     });
 
@@ -219,11 +221,11 @@ describe('ReaderPage', () => {
     it('pans instead of turning on a swipe while zoomed', async () => {
       await create(ReaderMode.Paginated);
       await swipe(250, 100);
-      expect(pageNumber()).toBe('4 / 10');
+      expect(pageNumber()).toBe('6 / 10');
 
       await doubleTap(150);
       await swipe(250, 100);
-      expect(pageNumber()).toBe('4 / 10');
+      expect(pageNumber()).toBe('6 / 10');
     });
 
     it("leaves a swipe from the left edge to iOS's back gesture", async () => {
@@ -234,17 +236,17 @@ describe('ReaderPage', () => {
       await swipe(10, 200);
       expect(pageNumber()).toBe('5 / 10');
       await swipe(100, 290);
-      expect(pageNumber()).toBe('6 / 10');
+      expect(pageNumber()).toBe('4 / 10');
 
       isIos.mockReturnValue(false);
       await swipe(10, 200);
-      expect(pageNumber()).toBe('7 / 10');
+      expect(pageNumber()).toBe('3 / 10');
     });
 
     it('shows the next page whole after turning while zoomed', async () => {
       await create(ReaderMode.Paginated);
       await doubleTap(150);
-      await tap(20);
+      await tap(280);
       expect(pageNumber()).toBe('6 / 10');
       expect(zoomOf('pager')).toBe('1');
     });
@@ -259,7 +261,7 @@ describe('ReaderPage', () => {
 
     it('treats two taps far apart as two single taps', async () => {
       await create(ReaderMode.Paginated);
-      press('pager', 20);
+      press('pager', 280);
       await tap(150);
       expect(pageNumber()).toBe('6 / 10');
       expect(bottom().classList).toContain('hidden');
@@ -268,8 +270,8 @@ describe('ReaderPage', () => {
 
     it('saves the last page viewed when leaving, and closes the comic', async () => {
       await create(ReaderMode.Paginated);
-      await tap(20);
-      await tap(20);
+      await tap(280);
+      await tap(280);
 
       fixture.componentInstance.ionViewWillLeave();
       await settle();

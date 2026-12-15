@@ -40,7 +40,7 @@
       "error": "Alguna cosa ha fallat en cercar còmics.",
       "folderLost": "lMangaloide ja no pot obrir la carpeta de còmics. Torna-la a triar.",
       "hintAndroid": "Només es llegeixen els còmics afegits des de l'últim escaneig. L'escaneig continua mentre utilitzes l'aplicació.",
-      "hintIos": "Afegeix fitxers .cbz a la carpeta lMangaloide de l'app Fitxers i torna a escanejar. L'escaneig continua mentre utilitzes l'aplicació."
+      "hintIos": "Afegeix fitxers .cbz, .zip, .cbr o .rar a la carpeta lMangaloide de l'app Fitxers i torna a escanejar. L'escaneig continua mentre utilitzes l'aplicació."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "La teva carpeta de còmics",
-      "description": "Tria la carpeta on guardes els teus còmics .cbz o crea'n una de nova. lMangaloide hi buscarà còmics, i també a totes les seves subcarpetes.",
+      "description": "Tria la carpeta on guardes els teus còmics .cbz, .zip, .cbr o .rar o crea'n una de nova. lMangaloide hi buscarà còmics, i també a totes les seves subcarpetes.",
       "choose": "Tria una carpeta",
       "change": "Tria una altra carpeta",
       "error": "No s'ha pogut obrir la carpeta. Torna-ho a provar."
@@ -68,8 +68,8 @@
       "listing": "S'estan cercant còmics…",
       "reading": "S'està llegint el còmic {{current}} de {{total}}",
       "found": "Còmics trobats: {{count}}",
-      "emptyIos": "Encara no hi ha còmics. Copia els teus fitxers .cbz a la carpeta lMangaloide de l'app Fitxers.",
-      "emptyAndroid": "No s'ha trobat cap còmic .cbz en aquesta carpeta ni en les seves subcarpetes.",
+      "emptyIos": "Encara no hi ha còmics. Copia els teus fitxers .cbz, .zip, .cbr o .rar a la carpeta lMangaloide de l'app Fitxers.",
+      "emptyAndroid": "No s'ha trobat cap còmic .cbz, .zip, .cbr o .rar en aquesta carpeta ni en les seves subcarpetes.",
       "error": "Alguna cosa ha fallat en cercar còmics."
     }
   },

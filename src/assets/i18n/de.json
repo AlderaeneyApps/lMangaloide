@@ -40,7 +40,7 @@
       "error": "Beim Suchen nach Comics ist etwas schiefgelaufen.",
       "folderLost": "lMangaloide kann den Comic-Ordner nicht mehr öffnen. Wähle ihn erneut.",
       "hintAndroid": "Nur Comics, die seit dem letzten Scan hinzugekommen sind, werden gelesen. Der Scan läuft weiter, während du die App benutzt.",
-      "hintIos": "Lege .cbz-Dateien im Ordner lMangaloide in der Dateien-App ab und scanne erneut. Der Scan läuft weiter, während du die App benutzt."
+      "hintIos": "Lege .cbz-, .zip-, .cbr- oder .rar-Dateien im Ordner lMangaloide in der Dateien-App ab und scanne erneut. Der Scan läuft weiter, während du die App benutzt."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Dein Comic-Ordner",
-      "description": "Wähle den Ordner, in dem du deine .cbz-Comics aufbewahrst, oder erstelle einen neuen. lMangaloide sucht darin und in allen Unterordnern nach Comics.",
+      "description": "Wähle den Ordner, in dem du deine .cbz-, .zip-, .cbr- oder .rar-Comics aufbewahrst, oder erstelle einen neuen. lMangaloide sucht darin und in allen Unterordnern nach Comics.",
       "choose": "Ordner wählen",
       "change": "Anderen Ordner wählen",
       "error": "Der Ordner konnte nicht geöffnet werden. Bitte versuche es erneut."
@@ -68,8 +68,8 @@
       "listing": "Comics werden gesucht …",
       "reading": "Comic {{current}} von {{total}} wird gelesen",
       "found": "Gefundene Comics: {{count}}",
-      "emptyIos": "Noch keine Comics. Kopiere deine .cbz-Dateien in den Ordner „lMangaloide“ in der Dateien-App.",
-      "emptyAndroid": "In diesem Ordner und seinen Unterordnern wurden keine .cbz-Comics gefunden.",
+      "emptyIos": "Noch keine Comics. Kopiere deine .cbz-, .zip-, .cbr- oder .rar-Dateien in den Ordner „lMangaloide“ in der Dateien-App.",
+      "emptyAndroid": "In diesem Ordner und seinen Unterordnern wurden keine .cbz-, .zip-, .cbr- oder .rar-Comics gefunden.",
       "error": "Beim Suchen nach Comics ist ein Fehler aufgetreten."
     }
   },

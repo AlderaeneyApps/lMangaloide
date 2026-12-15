@@ -46,5 +46,5 @@ export class LibraryTileComponent {
 
 /** `Vol 1.cbz` → `Vol 1`. */
 export function comicTitle(fileName: string): string {
-  return fileName.replace(/\.cbz$/i, '');
+  return fileName.replace(/\.(?:cbz|zip|cbr|rar)$/i, '');
 }

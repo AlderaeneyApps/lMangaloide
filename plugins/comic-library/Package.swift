@@ -16,9 +16,14 @@ let package = Package(
         .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.19")
     ],
     targets: [
+        .binaryTarget(
+            name: "libarchive",
+            url: "https://github.com/matteo-pacini/libarchive-for-swift/releases/download/v1.0.0/libarchive.xcframework.zip",
+            checksum: "1db0e56d929358547d3d5cc37646d53bc8c26ff8b54071ed06d2a7eda8f6d416"),
         .target(
             name: "ComicLibraryPlugin",
             dependencies: [
+                "libarchive",
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "ZIPFoundation", package: "ZIPFoundation")
             ],

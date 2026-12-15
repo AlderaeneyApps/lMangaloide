@@ -37,6 +37,7 @@ repositories {
 dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
-    // Reads only a .cbz's central directory and first page, through the document's file channel.
+    // ZIP and CBZ use random access. RAR and CBR use libarchive's RAR and RAR5 readers.
     implementation 'org.apache.commons:commons-compress:1.28.0'
+    implementation 'me.zhanghai.android.libarchive:library:1.1.6'
 }

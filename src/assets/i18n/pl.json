@@ -40,7 +40,7 @@
       "error": "Coś poszło nie tak podczas szukania komiksów.",
       "folderLost": "lMangaloide nie może już otworzyć folderu z komiksami. Wybierz go ponownie.",
       "hintAndroid": "Odczytywane są tylko komiksy dodane od ostatniego skanowania. Skanowanie trwa, gdy korzystasz z aplikacji.",
-      "hintIos": "Dodaj pliki .cbz do folderu lMangaloide w aplikacji Pliki i przeskanuj ponownie. Skanowanie trwa, gdy korzystasz z aplikacji."
+      "hintIos": "Dodaj pliki .cbz, .zip, .cbr lub .rar do folderu lMangaloide w aplikacji Pliki i przeskanuj ponownie. Skanowanie trwa, gdy korzystasz z aplikacji."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Twój folder z komiksami",
-      "description": "Wybierz folder, w którym trzymasz komiksy .cbz, lub utwórz nowy. lMangaloide będzie szukać komiksów w nim i we wszystkich jego podfolderach.",
+      "description": "Wybierz folder, w którym trzymasz komiksy .cbz, .zip, .cbr lub .rar, lub utwórz nowy. lMangaloide będzie szukać komiksów w nim i we wszystkich jego podfolderach.",
       "choose": "Wybierz folder",
       "change": "Wybierz inny folder",
       "error": "Nie udało się otworzyć folderu. Spróbuj ponownie."
@@ -68,8 +68,8 @@
       "listing": "Szukanie komiksów…",
       "reading": "Czytanie komiksu {{current}} z {{total}}",
       "found": "Znalezione komiksy: {{count}}",
-      "emptyIos": "Nie ma jeszcze komiksów. Skopiuj pliki .cbz do folderu lMangaloide w aplikacji Pliki.",
-      "emptyAndroid": "W tym folderze ani w jego podfolderach nie znaleziono komiksów .cbz.",
+      "emptyIos": "Nie ma jeszcze komiksów. Skopiuj pliki .cbz, .zip, .cbr lub .rar do folderu lMangaloide w aplikacji Pliki.",
+      "emptyAndroid": "W tym folderze ani w jego podfolderach nie znaleziono komiksów .cbz, .zip, .cbr lub .rar.",
       "error": "Podczas szukania komiksów wystąpił błąd."
     }
   },

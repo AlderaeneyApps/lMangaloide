@@ -40,7 +40,7 @@
       "error": "Sarjakuvien etsinnässä tapahtui virhe.",
       "folderLost": "lMangaloide ei voi enää avata sarjakuvakansiota. Valitse se uudelleen.",
       "hintAndroid": "Vain edellisen skannauksen jälkeen lisätyt sarjakuvat luetaan. Skannaus jatkuu, kun käytät sovellusta.",
-      "hintIos": "Lisää .cbz-tiedostoja Tiedostot-apin lMangaloide-kansioon ja skannaa uudelleen. Skannaus jatkuu, kun käytät sovellusta."
+      "hintIos": "Lisää .cbz-, .zip-, .cbr- tai .rar-tiedostoja Tiedostot-apin lMangaloide-kansioon ja skannaa uudelleen. Skannaus jatkuu, kun käytät sovellusta."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Sarjakuvakansiosi",
-      "description": "Valitse kansio, jossa säilytät .cbz-sarjakuviasi, tai luo uusi. lMangaloide etsii sarjakuvia siitä ja kaikista sen alikansioista.",
+      "description": "Valitse kansio, jossa säilytät .cbz-, .zip-, .cbr- tai .rar-sarjakuviasi, tai luo uusi. lMangaloide etsii sarjakuvia siitä ja kaikista sen alikansioista.",
       "choose": "Valitse kansio",
       "change": "Valitse toinen kansio",
       "error": "Kansiota ei voitu avata. Yritä uudelleen."
@@ -68,8 +68,8 @@
       "listing": "Etsitään sarjakuvia…",
       "reading": "Luetaan sarjakuvaa {{current}}/{{total}}",
       "found": "Sarjakuvia löytyi: {{count}}",
-      "emptyIos": "Ei vielä sarjakuvia. Kopioi .cbz-tiedostosi Tiedostot-apin lMangaloide-kansioon.",
-      "emptyAndroid": "Tästä kansiosta tai sen alikansioista ei löytynyt .cbz-sarjakuvia.",
+      "emptyIos": "Ei vielä sarjakuvia. Kopioi .cbz-, .zip-, .cbr- tai .rar-tiedostosi Tiedostot-apin lMangaloide-kansioon.",
+      "emptyAndroid": "Tästä kansiosta tai sen alikansioista ei löytynyt .cbz-, .zip-, .cbr- tai .rar-sarjakuvia.",
       "error": "Sarjakuvien etsinnässä tapahtui virhe."
     }
   },

@@ -40,7 +40,7 @@
       "error": "Algo ha fallado al buscar cómics.",
       "folderLost": "lMangaloide ya no puede abrir la carpeta de cómics. Vuelve a elegirla.",
       "hintAndroid": "Solo se leen los cómics añadidos desde el último escaneo. El escaneo continúa mientras usas la aplicación.",
-      "hintIos": "Añade archivos .cbz a la carpeta lMangaloide en la app Archivos y vuelve a escanear. El escaneo continúa mientras usas la aplicación."
+      "hintIos": "Añade archivos .cbz, .zip, .cbr o .rar a la carpeta lMangaloide en la app Archivos y vuelve a escanear. El escaneo continúa mientras usas la aplicación."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Tu carpeta de cómics",
-      "description": "Elige la carpeta donde guardas tus cómics .cbz o crea una nueva. lMangaloide buscará cómics en ella y en todas sus subcarpetas.",
+      "description": "Elige una carpeta o crea una nueva. lMangaloide buscará archivos .cbz, .zip, .cbr y .rar en ella y en todas sus subcarpetas.",
       "choose": "Elegir carpeta",
       "change": "Elegir otra carpeta",
       "error": "No se ha podido abrir la carpeta. Inténtalo de nuevo."
@@ -68,8 +68,8 @@
       "listing": "Buscando cómics…",
       "reading": "Leyendo el cómic {{current}} de {{total}}",
       "found": "Cómics encontrados: {{count}}",
-      "emptyIos": "Aún no hay cómics. Copia tus archivos .cbz en la carpeta lMangaloide de la app Archivos.",
-      "emptyAndroid": "No se han encontrado cómics .cbz en esta carpeta ni en sus subcarpetas.",
+      "emptyIos": "Aún no hay cómics. Copia tus archivos .cbz, .zip, .cbr o .rar en la carpeta lMangaloide de la app Archivos.",
+      "emptyAndroid": "No se han encontrado cómics .cbz, .zip, .cbr o .rar en esta carpeta ni en sus subcarpetas.",
       "error": "Algo ha fallado al buscar cómics."
     }
   },

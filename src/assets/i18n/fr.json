@@ -40,7 +40,7 @@
       "error": "Un problème est survenu lors de la recherche de BD.",
       "folderLost": "lMangaloide ne peut plus ouvrir le dossier de BD. Choisissez-le à nouveau.",
       "hintAndroid": "Seules les BD ajoutées depuis la dernière analyse sont lues. L'analyse continue pendant que vous utilisez l'app.",
-      "hintIos": "Ajoutez des fichiers .cbz dans le dossier lMangaloide de l'app Fichiers, puis réanalysez. L'analyse continue pendant que vous utilisez l'app."
+      "hintIos": "Ajoutez des fichiers .cbz, .zip, .cbr ou .rar dans le dossier lMangaloide de l'app Fichiers, puis réanalysez. L'analyse continue pendant que vous utilisez l'app."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "Votre dossier de BD",
-      "description": "Choisissez le dossier où vous rangez vos BD .cbz, ou créez-en un. lMangaloide y cherchera des BD, ainsi que dans tous ses sous-dossiers.",
+      "description": "Choisissez le dossier où vous rangez vos BD .cbz, .zip, .cbr ou .rar, ou créez-en un. lMangaloide y cherchera des BD, ainsi que dans tous ses sous-dossiers.",
       "choose": "Choisir un dossier",
       "change": "Choisir un autre dossier",
       "error": "Impossible d'ouvrir le dossier. Veuillez réessayer."
@@ -68,8 +68,8 @@
       "listing": "Recherche de BD…",
       "reading": "Lecture de la BD {{current}} sur {{total}}",
       "found": "BD trouvées : {{count}}",
-      "emptyIos": "Aucune BD pour l'instant. Copiez vos fichiers .cbz dans le dossier lMangaloide de l'app Fichiers.",
-      "emptyAndroid": "Aucune BD .cbz n'a été trouvée dans ce dossier ni dans ses sous-dossiers.",
+      "emptyIos": "Aucune BD pour l'instant. Copiez vos fichiers .cbz, .zip, .cbr ou .rar dans le dossier lMangaloide de l'app Fichiers.",
+      "emptyAndroid": "Aucune BD .cbz, .zip, .cbr ou .rar n'a été trouvée dans ce dossier ni dans ses sous-dossiers.",
       "error": "Une erreur s'est produite lors de la recherche de BD."
     }
   },

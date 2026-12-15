@@ -13,11 +13,10 @@ export function tapZone(x: number, width: number): TapZone {
 
 /**
  * How many pages a tap on one side of the screen moves: +1 forward, -1 back.
- * Right to left (manga, the default) reads forward with the left side; left to
- * right inverts it, so the right side goes forward.
+ * The direction describes the swipe, so the starting side goes forward.
  */
 export function pageStep(side: 'left' | 'right', direction: ReadingDirection): 1 | -1 {
-  const forwardSide = direction === ReadingDirection.RightToLeft ? 'left' : 'right';
+  const forwardSide = direction === ReadingDirection.RightToLeft ? 'right' : 'left';
   return side === forwardSide ? 1 : -1;
 }
 

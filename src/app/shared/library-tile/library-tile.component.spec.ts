@@ -46,8 +46,8 @@ describe('LibraryTileComponent', () => {
     expect(fixture.nativeElement.querySelector('.location').textContent.trim()).toBe('Manga / Berserk');
   });
 
-  it('only strips a final .cbz', () => {
-    expect(comicTitle('a.cbz.cbz')).toBe('a.cbz');
-    expect(comicTitle('Vol 1.zip')).toBe('Vol 1.zip');
+  it.each(['cbz', 'ZIP', 'Cbr', 'rar'])('strips only a final .%s from a comic title', (extension) => {
+    expect(comicTitle(`Vol.1.cbz.${extension}`)).toBe('Vol.1.cbz');
+    expect(comicTitle(`Vol.1.${extension}.txt`)).toBe(`Vol.1.${extension}.txt`);
   });
 });

@@ -2,7 +2,7 @@
   "name": "comic-library",
   "version": "0.0.1",
   "private": true,
-  "description": "lMangaloide's native code for the comic library: choosing the folder (Android), finding .cbz files and reading their first page.",
+  "description": "lMangaloide's native code for the comic library: choosing the folder (Android), scanning and reading CBZ, ZIP, CBR and RAR files.",
   "license": "UNLICENSED",
   "capacitor": {
     "ios": {

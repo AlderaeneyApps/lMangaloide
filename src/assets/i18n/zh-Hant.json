@@ -40,7 +40,7 @@
       "error": "尋找漫畫時發生錯誤。",
       "folderLost": "lMangaloide 無法再開啟漫畫資料夾。請重新選擇。",
       "hintAndroid": "只讀取上次掃描後新增的漫畫。使用 App 時掃描會繼續進行。",
-      "hintIos": "將 .cbz 檔案加入「檔案」App 中的 lMangaloide 資料夾，然後重新掃描。使用 App 時掃描會繼續進行。"
+      "hintIos": "將 .cbz、.zip、.cbr、.rar 檔案加入「檔案」App 中的 lMangaloide 資料夾，然後重新掃描。使用 App 時掃描會繼續進行。"
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "漫畫資料夾",
-      "description": "選擇存放 .cbz 漫畫的資料夾，或建立新的資料夾。lMangaloide 會在其中及所有子資料夾中尋找漫畫。",
+      "description": "選擇存放 .cbz、.zip、.cbr、.rar 漫畫的資料夾，或建立新的資料夾。lMangaloide 會在其中及所有子資料夾中尋找漫畫。",
       "choose": "選擇資料夾",
       "change": "選擇其他資料夾",
       "error": "無法打開該資料夾，請再試一次。"
@@ -68,8 +68,8 @@
       "listing": "正在尋找漫畫…",
       "reading": "正在讀取第 {{current}} 本，共 {{total}} 本",
       "found": "找到的漫畫：{{count}}",
-      "emptyIos": "還沒有漫畫。請將 .cbz 檔案複製到「檔案」App 中的 lMangaloide 資料夾。",
-      "emptyAndroid": "在此資料夾及其子資料夾中找不到 .cbz 漫畫。",
+      "emptyIos": "還沒有漫畫。請將 .cbz、.zip、.cbr、.rar 檔案複製到「檔案」App 中的 lMangaloide 資料夾。",
+      "emptyAndroid": "在此資料夾及其子資料夾中找不到 .cbz、.zip、.cbr、.rar 漫畫。",
       "error": "尋找漫畫時發生錯誤。"
     }
   },

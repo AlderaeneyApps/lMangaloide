@@ -40,7 +40,7 @@
       "error": "Ocorreu um erro ao procurar bandas desenhadas.",
       "folderLost": "O lMangaloide já não consegue abrir a pasta. Escolha-a novamente.",
       "hintAndroid": "Só são lidas as bandas desenhadas adicionadas desde a última análise. A análise continua enquanto usa a app.",
-      "hintIos": "Adicione ficheiros .cbz à pasta lMangaloide na app Ficheiros e analise novamente. A análise continua enquanto usa a app."
+      "hintIos": "Adicione ficheiros .cbz, .zip, .cbr ou .rar à pasta lMangaloide na app Ficheiros e analise novamente. A análise continua enquanto usa a app."
     }
   },
   "common": {
@@ -58,7 +58,7 @@
     },
     "folder": {
       "title": "A sua pasta de banda desenhada",
-      "description": "Escolha a pasta onde guarda a sua banda desenhada .cbz ou crie uma nova. O lMangaloide vai procurar nela e em todas as suas subpastas.",
+      "description": "Escolha a pasta onde guarda a sua banda desenhada .cbz, .zip, .cbr ou .rar ou crie uma nova. O lMangaloide vai procurar nela e em todas as suas subpastas.",
       "choose": "Escolher pasta",
       "change": "Escolher outra pasta",
       "error": "Não foi possível abrir a pasta. Tente novamente."
@@ -68,8 +68,8 @@
       "listing": "A procurar banda desenhada…",
       "reading": "A ler a banda desenhada {{current}} de {{total}}",
       "found": "Banda desenhada encontrada: {{count}}",
-      "emptyIos": "Ainda não há banda desenhada. Copie os seus ficheiros .cbz para a pasta lMangaloide na app Ficheiros.",
-      "emptyAndroid": "Não foi encontrada banda desenhada .cbz nesta pasta nem nas suas subpastas.",
+      "emptyIos": "Ainda não há banda desenhada. Copie os seus ficheiros .cbz, .zip, .cbr ou .rar para a pasta lMangaloide na app Ficheiros.",
+      "emptyAndroid": "Não foi encontrada banda desenhada .cbz, .zip, .cbr ou .rar nesta pasta nem nas suas subpastas.",
       "error": "Algo correu mal ao procurar banda desenhada."
     }
   },

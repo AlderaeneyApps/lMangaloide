@@ -43,13 +43,13 @@
       (ionChange)="onReadingDirectionChange($event)"
     >
       <ion-item>
-        <ion-radio [value]="ReadingDirection.LeftToRight" justify="space-between">
-          {{ 'settings.leftToRight' | transloco }}
+        <ion-radio [value]="ReadingDirection.RightToLeft" justify="space-between">
+          {{ 'settings.rightToLeft' | transloco }}
         </ion-radio>
       </ion-item>
       <ion-item>
-        <ion-radio [value]="ReadingDirection.RightToLeft" justify="space-between">
-          {{ 'settings.rightToLeft' | transloco }}
+        <ion-radio [value]="ReadingDirection.LeftToRight" justify="space-between">
+          {{ 'settings.leftToRight' | transloco }}
         </ion-radio>
       </ion-item>
     </ion-radio-group>
