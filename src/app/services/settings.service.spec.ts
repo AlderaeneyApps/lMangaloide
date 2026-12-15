@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ReaderMode, ReadingDirection, SettingKey } from '../models/settings.model';
+import { AppTheme, ReaderMode, ReadingDirection, SettingKey } from '../models/settings.model';
 
 import { DatabaseService } from './database.service';
 import { SettingsService } from './settings.service';
@@ -22,6 +22,7 @@ describe('SettingsService', () => {
 
   it('loads the saved settings', async () => {
     db.query.mockResolvedValue([
+      { key: SettingKey.Theme, value: 'oled' },
       { key: SettingKey.ReaderMode, value: 'infinite_scroll' },
       { key: SettingKey.ReadingDirection, value: 'ltr' },
       { key: SettingKey.IgnoreNotch, value: '1' },
@@ -34,6 +35,7 @@ describe('SettingsService', () => {
     const settings = await service.load();
 
     expect(settings).toEqual({
+      theme: AppTheme.Oled,
       readerMode: ReaderMode.InfiniteScroll,
       readingDirection: ReadingDirection.LeftToRight,
       ignoreNotch: true,
@@ -42,6 +44,7 @@ describe('SettingsService', () => {
       libraryFolder: 'content://tree/comics',
       libraryFolderName: 'Comics',
     });
+    expect(service.theme()).toBe(AppTheme.Oled);
     expect(service.readerMode()).toBe(ReaderMode.InfiniteScroll);
     expect(service.readingDirection()).toBe(ReadingDirection.LeftToRight);
     expect(service.ignoreNotch()).toBe(true);
@@ -53,6 +56,7 @@ describe('SettingsService', () => {
     const settings = await service.load();
 
     expect(settings).toEqual({
+      theme: AppTheme.System,
       readerMode: ReaderMode.Paginated,
       readingDirection: ReadingDirection.RightToLeft,
       ignoreNotch: false,
@@ -61,6 +65,12 @@ describe('SettingsService', () => {
       libraryFolder: null,
       libraryFolderName: null,
     });
+  });
+
+  it('saves the theme and updates its signal', async () => {
+    await service.setTheme(AppTheme.Oled);
+    expect(db.run).toHaveBeenCalledWith(expect.any(String), [SettingKey.Theme, 'oled']);
+    expect(service.theme()).toBe(AppTheme.Oled);
   });
 
   it('saves the reading direction and updates its signal', async () => {

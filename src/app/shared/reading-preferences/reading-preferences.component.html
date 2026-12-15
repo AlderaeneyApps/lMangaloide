@@ -12,6 +12,19 @@
       }
     </ion-select>
   </ion-item>
+  <ion-item>
+    <ion-select
+      data-testid="theme-select"
+      [label]="'settings.theme.label' | transloco"
+      interface="popover"
+      [value]="settings.theme()"
+      (ionChange)="onThemeChange($event)"
+    >
+      @for (theme of themes; track theme) {
+        <ion-select-option [value]="theme">{{ 'settings.theme.' + theme | transloco }}</ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
 </ion-list>
 
 <ion-list [inset]="true">

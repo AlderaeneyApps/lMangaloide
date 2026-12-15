@@ -1,3 +1,10 @@
+export enum AppTheme {
+  System = 'system',
+  Light = 'light',
+  Dark = 'dark',
+  Oled = 'oled',
+}
+
 /** How the comic reader shows pages. */
 export enum ReaderMode {
   /** One page at a time, swiping between them. */
@@ -16,6 +23,7 @@ export enum ReadingDirection {
 
 /** Keys of the rows in the `settings` table. */
 export enum SettingKey {
+  Theme = 'theme',
   ReaderMode = 'reader_mode',
   ReadingDirection = 'reading_direction',
   /** '1' when pages may go behind the notch. */
@@ -32,6 +40,7 @@ export enum SettingKey {
 
 /** All app settings, with their types. */
 export interface AppSettings {
+  theme: AppTheme;
   readerMode: ReaderMode;
   readingDirection: ReadingDirection;
   /** Whether the reader uses the whole width of a phone on its side, even behind the notch. */
@@ -47,6 +56,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  theme: AppTheme.System,
   readerMode: ReaderMode.Paginated,
   readingDirection: ReadingDirection.RightToLeft,
   ignoreNotch: false,

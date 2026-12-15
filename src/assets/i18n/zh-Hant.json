@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "設定",
+    "theme": {
+      "label": "主題",
+      "system": "跟隨系統",
+      "light": "淺色",
+      "dark": "深色",
+      "oled": "OLED 純黑"
+    },
     "language": "語言",
     "readerMode": "閱讀模式",
     "infiniteScroll": "無限捲動",

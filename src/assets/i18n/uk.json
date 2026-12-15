@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "Налаштування",
+    "theme": {
+      "label": "Тема",
+      "system": "Системна",
+      "light": "Світла",
+      "dark": "Темна",
+      "oled": "Чорна OLED"
+    },
     "language": "Мова",
     "readerMode": "Режим читання",
     "infiniteScroll": "Нескінченна прокрутка",

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import type { AppSettings, SettingRow } from '../models/settings.model';
-import { DEFAULT_SETTINGS, ReaderMode, ReadingDirection, SettingKey } from '../models/settings.model';
+import { AppTheme, DEFAULT_SETTINGS, ReaderMode, ReadingDirection, SettingKey } from '../models/settings.model';
 
 import { DatabaseService } from './database.service';
 
@@ -15,6 +15,7 @@ const UPSERT = `INSERT INTO settings (key, value) VALUES (?, ?)
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   private readonly db = inject(DatabaseService);
+  private readonly _theme = signal<AppTheme>(DEFAULT_SETTINGS.theme);
   private readonly _readerMode = signal<ReaderMode>(DEFAULT_SETTINGS.readerMode);
   private readonly _readingDirection = signal<ReadingDirection>(DEFAULT_SETTINGS.readingDirection);
   private readonly _ignoreNotch = signal(DEFAULT_SETTINGS.ignoreNotch);
@@ -24,6 +25,7 @@ export class SettingsService {
 
   private loading?: Promise<void>;
 
+  readonly theme = this._theme.asReadonly();
   /** How the comic reader shows pages. */
   readonly readerMode = this._readerMode.asReadonly();
   /** Which way pages turn when the reader is paginated. */
@@ -54,6 +56,7 @@ export class SettingsService {
     const rows = await this.db.query<SettingRow>('SELECT key, value, updated_at FROM settings;');
     const values = new Map(rows.map((row) => [row.key, row.value]));
     const settings: AppSettings = {
+      theme: parseEnum(AppTheme, values.get(SettingKey.Theme), DEFAULT_SETTINGS.theme),
       readerMode: parseEnum(ReaderMode, values.get(SettingKey.ReaderMode), DEFAULT_SETTINGS.readerMode),
       readingDirection: parseEnum(
         ReadingDirection,
@@ -66,6 +69,7 @@ export class SettingsService {
       libraryFolder: values.get(SettingKey.LibraryFolder) || null,
       libraryFolderName: values.get(SettingKey.LibraryFolderName) || null,
     };
+    this._theme.set(settings.theme);
     this._readerMode.set(settings.readerMode);
     this._readingDirection.set(settings.readingDirection);
     this._ignoreNotch.set(settings.ignoreNotch);
@@ -73,6 +77,11 @@ export class SettingsService {
     this._libraryFolder.set(settings.libraryFolder);
     this._libraryFolderName.set(settings.libraryFolderName);
     return settings;
+  }
+
+  async setTheme(theme: AppTheme): Promise<void> {
+    await this.save(SettingKey.Theme, theme);
+    this._theme.set(theme);
   }
 
   async setReaderMode(mode: ReaderMode): Promise<void> {

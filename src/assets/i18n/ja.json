@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "設定",
+    "theme": {
+      "label": "テーマ",
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク",
+      "oled": "OLED ブラック"
+    },
     "language": "言語",
     "readerMode": "読書モード",
     "infiniteScroll": "無限スクロール",

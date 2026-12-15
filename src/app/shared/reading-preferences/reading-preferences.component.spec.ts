@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
-import { ReaderMode, ReadingDirection } from '../../models/settings.model';
+import { AppTheme, ReaderMode, ReadingDirection } from '../../models/settings.model';
 import { LanguageService } from '../../services/language.service';
 import { SettingsService } from '../../services/settings.service';
 
@@ -13,6 +13,7 @@ describe('ReadingPreferencesComponent', () => {
   let fixture: ComponentFixture<ReadingPreferencesComponent>;
   const readerMode = signal(ReaderMode.Paginated);
   const settings = {
+    theme: signal(AppTheme.System),
     readerMode,
     readingDirection: signal(ReadingDirection.RightToLeft),
     ignoreNotch: signal(false),

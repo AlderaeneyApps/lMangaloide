@@ -13,11 +13,11 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { ReaderMode, ReadingDirection } from '../../models/settings.model';
+import { AppTheme, ReaderMode, ReadingDirection } from '../../models/settings.model';
 import { LanguageService } from '../../services/language.service';
 import { SettingsService } from '../../services/settings.service';
 
-/** The language and reading options, shared by the settings page and the first-run setup. */
+/** The language, theme and reading options, shared by the settings page and the first-run setup. */
 @Component({
   selector: 'app-reading-preferences',
   templateUrl: 'reading-preferences.component.html',
@@ -37,6 +37,7 @@ import { SettingsService } from '../../services/settings.service';
 export class ReadingPreferencesComponent {
   protected readonly language = inject(LanguageService);
   protected readonly settings = inject(SettingsService);
+  protected readonly themes = Object.values(AppTheme);
   protected readonly ReaderMode = ReaderMode;
   protected readonly ReadingDirection = ReadingDirection;
 
@@ -46,6 +47,15 @@ export class ReadingPreferencesComponent {
     } catch (error) {
       // setLanguage applies the language even when it can't be saved.
       console.error('Could not save the language', error);
+    }
+  }
+
+  protected async onThemeChange(event: SelectCustomEvent<AppTheme>): Promise<void> {
+    try {
+      await this.settings.setTheme(event.detail.value);
+    } catch (error) {
+      console.error('Could not save the theme', error);
+      event.target.value = this.settings.theme();
     }
   }
 

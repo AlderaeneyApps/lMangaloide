@@ -22,7 +22,6 @@
   overflow: auto;
   overscroll-behavior: none;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   user-select: none;
   -webkit-user-select: none;
 
@@ -40,13 +39,11 @@
   }
 }
 
-.pager {
-  .zoom {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: calc(var(--zoom) * 100%);
-  }
+.zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--zoom) * 100%);
 
   img {
     width: 100%;
@@ -59,11 +56,9 @@
 // On a phone on its side a whole page would be tiny, so it fills the width and
 // scrolls down. Tablets have the height to show it whole.
 @media (orientation: landscape) and (min-width: 480px) and (max-height: 599px) {
-  .pager {
-    .zoom {
-      height: auto;
-      min-height: calc(var(--zoom) * 100%);
-    }
+  .zoom {
+    height: auto;
+    min-height: calc(var(--zoom) * 100%);
 
     img {
       height: auto;
@@ -78,7 +73,7 @@
 
 // Zooming widens the whole strip; page heights follow their widths, so the
 // spot being read stays put.
-.pager .zoom,
+.zoom,
 .strip {
   width: calc(var(--zoom) * 100%);
   padding: 0 var(--inset-right) 0 var(--inset-left);
@@ -119,16 +114,15 @@
 
 .controls {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   z-index: 10;
-  background: #000000bf;
+  background: var(--oled-surface, #000000bf);
   transition:
     opacity 150ms ease-out,
     transform 150ms ease-out;
 
   ion-toolbar {
-    --background: #000000bf;
+    --background: var(--oled-surface, #000000bf);
     --color: #fff;
     --border-width: 0;
   }

@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "Asetukset",
+    "theme": {
+      "label": "Teema",
+      "system": "Järjestelmä",
+      "light": "Vaalea",
+      "dark": "Tumma",
+      "oled": "OLED-musta"
+    },
     "language": "Kieli",
     "readerMode": "Lukutila",
     "infiniteScroll": "Loputon vieritys",

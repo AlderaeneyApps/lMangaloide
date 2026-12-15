@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "Settings",
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "oled": "OLED black"
+    },
     "language": "Language",
     "readerMode": "Reading mode",
     "infiniteScroll": "Infinite scroll",

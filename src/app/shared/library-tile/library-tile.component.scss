@@ -10,7 +10,16 @@
   width: 100%;
   padding: 0;
   border: 0;
-  background: none;
+  background: var(--oled-surface, none);
+
+  :host-context(.theme-oled) & {
+    border-radius: 8px;
+    padding-bottom: 8px;
+
+    .caption {
+      padding-inline: 8px;
+    }
+  }
   color: inherit;
   font: inherit;
   text-align: start;
@@ -36,7 +45,7 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--ion-color-step-100, #f0f0f0);
+  background: var(--oled-surface, var(--ion-color-step-100, #f0f0f0));
   transition: transform 120ms ease-out;
   // Lets the icon be sized from the tile's width.
   container-type: inline-size;
@@ -54,7 +63,7 @@
 }
 
 .tile:not(.comic) .picture {
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  background: var(--oled-surface, rgba(var(--ion-color-primary-rgb), 0.1));
 
   ion-icon {
     color: var(--ion-color-primary);

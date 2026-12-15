@@ -14,6 +14,13 @@
   },
   "settings": {
     "title": "Inställningar",
+    "theme": {
+      "label": "Tema",
+      "system": "System",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "oled": "OLED-svart"
+    },
     "language": "Språk",
     "readerMode": "Läsläge",
     "infiniteScroll": "Oändlig rullning",
