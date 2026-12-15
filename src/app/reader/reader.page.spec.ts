@@ -82,6 +82,13 @@ describe('ReaderPage', () => {
     element.dispatchEvent(new MouseEvent('pointerup', { clientX: toX, clientY: 200, bubbles: true }));
   }
 
+  function touch(element: HTMLElement, type: string, ...xs: number[]): boolean {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: xs.map((clientX) => ({ clientX, clientY: 200 })) });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
   const waitForDoubleTap = () => new Promise((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 20));
 
   /** A single tap acts once the wait for a second tap is over. */
@@ -358,6 +365,54 @@ describe('ReaderPage', () => {
 
     await turnPhone('scroller', 400);
     expect(scroller.scrollTop).toBe(3.5 * 600 - 400);
+  });
+
+  describe.each([
+    [ReaderMode.Paginated, 'pager'],
+    [ReaderMode.InfiniteScroll, 'scroller'],
+  ])('pinch in %s', (mode, testId) => {
+    it('follows the moving midpoint, limits magnification and resumes single-finger scrolling', async () => {
+      await create(mode);
+      const viewport = query(testId)!;
+      viewport.scrollTop = 500;
+      expect(touch(viewport, 'touchstart', 100)).toBe(false);
+      touch(viewport, 'touchstart', 100, 200);
+      expect(touch(viewport, 'touchmove', 60, 260)).toBe(true);
+      expect(zoomOf(testId)).toBe('2');
+      expect(viewport.scrollLeft).toBe(140);
+      expect(viewport.scrollTop).toBe(1200);
+      touch(viewport, 'touchend', 60);
+      expect(touch(viewport, 'touchmove', 70)).toBe(false);
+      touch(viewport, 'touchstart', 130, 170);
+      touch(viewport, 'touchmove', 50, 250);
+      expect(zoomOf(testId)).toBe('5');
+      touch(viewport, 'touchmove', 145, 155);
+      expect(zoomOf(testId)).toBe('1');
+      touch(viewport, 'touchcancel');
+      expect(touch(viewport, 'touchmove', 100, 200)).toBe(false);
+      expect(zoomOf(testId)).toBe('1');
+    });
+
+    it('cancels pending taps and does not turn a page or toggle controls on release', async () => {
+      await create(mode);
+      const viewport = query(testId)!;
+      const hidden = top().classList.contains('hidden');
+      const page = pageNumber();
+      press(testId, 280);
+      viewport.dispatchEvent(new MouseEvent('pointerdown', { clientX: 150, clientY: 200 }));
+      touch(viewport, 'touchstart', 150, 200);
+      touch(viewport, 'touchmove', 150, 225);
+      touch(viewport, 'touchend', 150);
+      viewport.dispatchEvent(new MouseEvent('pointerup', { clientX: 150, clientY: 200 }));
+      touch(viewport, 'touchend');
+      await waitForDoubleTap();
+      await settle();
+      expect(pageNumber()).toBe(page);
+      expect(top().classList.contains('hidden')).toBe(hidden);
+      expect(zoomOf(testId)).toBe('1.5');
+      await doubleTap(150, testId);
+      expect(zoomOf(testId)).toBe('1');
+    });
   });
 
   it.each([

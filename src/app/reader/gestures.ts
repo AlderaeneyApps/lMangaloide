@@ -1,5 +1,6 @@
 /** How much a double tap magnifies the page. */
 export const ZOOM = 2.5;
+export const MAX_ZOOM = 5;
 
 /**
  * How long the reader waits after a tap for a second one. A single tap acts
@@ -34,6 +35,18 @@ export function isDoubleTap(first: TapPoint, second: TapPoint): boolean {
  * Where to scroll after zooming from one level to another, so the point under
  * the finger (at `point` from the edge of the screen) stays under it.
  */
-export function zoomScroll(scroll: number, point: number, from: number, to: number): number {
-  return Math.max(0, ((scroll + point) * to) / from - point);
+export function zoomScroll(scroll: number, point: number, from: number, to: number, destination = point): number {
+  return Math.max(0, ((scroll + point) * to) / from - destination);
+}
+
+/** The distance and midpoint of two fingers in viewport coordinates. */
+export function measurePinch(touches: TouchList, container: HTMLElement): TapPoint & { distance: number } {
+  const first = touches[0];
+  const second = touches[1];
+  const bounds = container.getBoundingClientRect();
+  return {
+    distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+    x: (first.clientX + second.clientX) / 2 - bounds.left,
+    y: (first.clientY + second.clientY) / 2 - bounds.top,
+  };
 }

@@ -10,7 +10,7 @@
 }
 
 .viewport {
-  // Set by the reader on a double tap; the content grows and the box pans it.
+  // Set by the reader on a pinch or double tap; the content grows and the box pans it.
   --zoom: 1;
   // Keeps pages clear of the notch when the phone is on its side. It grows with
   // the zoom like the pages do, so the point tapped stays under the finger.

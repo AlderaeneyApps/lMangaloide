@@ -40,7 +40,7 @@ import { comicTitle } from '../shared/library-tile/library-tile.component';
 import { startsSwipeBack } from '../shared/swipe-back';
 
 import type { TapPoint } from './gestures';
-import { DOUBLE_TAP_MS, ZOOM, isDoubleTap, isTap, zoomScroll } from './gestures';
+import { DOUBLE_TAP_MS, MAX_ZOOM, ZOOM, isDoubleTap, isTap, measurePinch, zoomScroll } from './gestures';
 import { pageStep, swipeSide, tapZone } from './page-turn';
 
 /** How long the reader waits after the last page change before saving it. */
@@ -95,7 +95,7 @@ export class ReaderPage implements OnDestroy {
   protected readonly topBarVisible = computed(
     () => this.controlsVisible() || this.status() === 'empty' || this.status() === 'error',
   );
-  /** How magnified the pages are: 1, or ZOOM after a double tap. */
+  /** Magnification from a pinch or double tap. */
   protected readonly zoom = signal(1);
   /** The page slider runs the way the pages turn. */
   protected readonly sliderDirection = computed(() =>
@@ -109,6 +109,7 @@ export class ReaderPage implements OnDestroy {
   private press?: { id: number; point: TapPoint; time: number };
   /** A tap waiting to see whether a second one makes it a double tap. */
   private pendingTap?: { point: TapPoint; action: () => void; timer: ReturnType<typeof setTimeout> };
+  private pinch?: { distance: number; zoom: number; center: TapPoint };
   private observer?: IntersectionObserver;
   private scrollFrame?: number;
   private resizeObserver?: ResizeObserver;
@@ -268,6 +269,49 @@ export class ReaderPage implements OnDestroy {
 
   // Both modes
 
+  // Touch events let us prevent native scrolling only for a two-finger gesture.
+  protected onTouchChange(event: TouchEvent): void {
+    this.pinch = undefined;
+    if (event.touches.length < 2) {
+      return;
+    }
+    this.press = undefined;
+    clearTimeout(this.pendingTap?.timer);
+    this.pendingTap = undefined;
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+    if (event.touches.length === 2) {
+      const center = measurePinch(event.touches, event.currentTarget as HTMLElement);
+      this.pinch = { distance: center.distance, zoom: this.zoom(), center };
+    }
+  }
+
+  protected onPinch(event: TouchEvent): void {
+    const pinch = this.pinch;
+    if (!pinch || event.touches.length !== 2) {
+      return;
+    }
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+    const container = event.currentTarget as HTMLElement;
+    const center = measurePinch(event.touches, container);
+    if (!pinch.distance) {
+      this.onTouchChange(event);
+      return;
+    }
+    const from = this.zoom();
+    const to = Math.max(1, Math.min(MAX_ZOOM, (pinch.zoom * center.distance) / pinch.distance));
+    this.setZoom(
+      container,
+      to,
+      zoomScroll(container.scrollLeft, pinch.center.x, from, to, center.x),
+      zoomScroll(container.scrollTop, pinch.center.y, from, to, center.y),
+    );
+    pinch.center = center;
+  }
+
   /** Moves to a page: from the slider in either mode. */
   protected onSlider(event: RangeCustomEvent): void {
     const index = Number(event.detail.value) - 1;
@@ -287,6 +331,7 @@ export class ReaderPage implements OnDestroy {
         // Each page starts unzoomed, from its top.
         const pager = this.pager()?.nativeElement;
         if (pager) {
+          this.pinch = undefined;
           this.setZoom(pager, 1, 0, 0);
         }
       }
@@ -434,6 +479,7 @@ export class ReaderPage implements OnDestroy {
     }
     if (container.clientWidth !== this.width) {
       this.width = container.clientWidth;
+      this.pinch = undefined;
       this.setZoom(container, 1, 0, 0);
       const page = this.pageElement(this.anchor.page);
       if (page) {
