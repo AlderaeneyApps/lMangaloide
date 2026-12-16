@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Share } from '@capacitor/share';
 import { Platform } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -11,8 +12,10 @@ import { COMIC_LIBRARY } from '../native/comic-library';
 import { ComicsService } from '../services/comics.service';
 import { SettingsService } from '../services/settings.service';
 
-import { DOUBLE_TAP_MS } from './gestures';
+import { DOUBLE_TAP_MS, TAP_MAX_MS } from './gestures';
 import { ReaderPage } from './reader.page';
+
+vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }));
 
 const comic: Comic = {
   id: 7,
@@ -126,11 +129,16 @@ describe('ReaderPage', () => {
     vi.clearAllMocks();
     readingDirection.set(DEFAULT_SETTINGS.readingDirection);
     ignoreNotch.set(false);
-    // jsdom has no IntersectionObserver; the scroll mode only needs it to exist.
+    // Simulate a visible page adjacent to the current one.
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        observe = vi.fn();
+        constructor(private callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {}
+        observe(target: HTMLElement): void {
+          if (target.dataset['index'] === '5') {
+            this.callback([{ target, isIntersecting: true }]);
+          }
+        }
         disconnect = vi.fn();
       },
     );
@@ -151,6 +159,14 @@ describe('ReaderPage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   describe('page by page', () => {
+    it('shares only the displayed image after turning a page', async () => {
+      await create(ReaderMode.Paginated);
+      await swipe(250, 50);
+      expect(pageNumber()).toBe('6 / 10');
+      query('share-page')!.click();
+      expect(Share.share).toHaveBeenCalledWith({ files: ['file:///cache/reader/5.jpg'] });
+    });
+
     it('skips opening when the lookup finishes after leaving', async () => {
       let finish!: () => void;
       comics.getById.mockImplementationOnce(() => new Promise<Comic>((resolve) => (finish = () => resolve(comic))));
@@ -302,6 +318,38 @@ describe('ReaderPage', () => {
   });
 
   describe('infinite scroll', () => {
+    afterEach(() => document.querySelectorAll('ion-popover').forEach((popover) => popover.remove()));
+
+    it('shares the page held down, even when another page is current', async () => {
+      await create(ReaderMode.InfiniteScroll);
+      expect(query('share-page')).toBeNull();
+      const page = query('scroller')!.querySelector('[data-index="5"]')!;
+      page.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      await vi.waitFor(
+        () => {
+          fixture.detectChanges();
+          expect(document.querySelector('ion-popover ion-item')).not.toBeNull();
+        },
+        { timeout: 2000 },
+      );
+      page.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+      expect(Share.share).not.toHaveBeenCalled();
+      document.querySelector<HTMLElement>('ion-popover ion-item')!.click();
+      expect(Share.share).toHaveBeenCalledWith({ files: ['file:///cache/reader/5.jpg'] });
+      expect(pageNumber()).toBe('5 / 10');
+      expect(top().classList).toContain('hidden');
+    });
+
+    it('cancels the page menu when dragging', async () => {
+      await create(ReaderMode.InfiniteScroll);
+      const page = query('scroller')!.querySelector('[data-index="5"]')!;
+      page.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      page.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientY: 50 }));
+      await new Promise((resolve) => setTimeout(resolve, TAP_MAX_MS + 20));
+      await settle();
+      expect(fixture.nativeElement.querySelector('ion-popover').isOpen).toBe(false);
+    });
+
     it('lays out every page and opens at the last page viewed', async () => {
       await create(ReaderMode.InfiniteScroll);
       expect(query('scroller')!.querySelectorAll('.page')).toHaveLength(10);

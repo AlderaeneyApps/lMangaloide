@@ -11,7 +11,7 @@ export const DOUBLE_TAP_MS = 250;
 /** How far, in pixels, a finger can drift during a tap before it counts as a drag. */
 const TAP_SLOP = 10;
 /** A press held longer than this isn't a tap. */
-const TAP_MAX_MS = 500;
+export const TAP_MAX_MS = 500;
 
 /** How far apart, in pixels, two taps can land and still be a double tap. */
 const DOUBLE_TAP_DISTANCE = 40;

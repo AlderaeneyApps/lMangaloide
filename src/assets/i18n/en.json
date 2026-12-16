@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Share page",
+    "shareError": "Could not share this page.",
     "page": "Page {{current}} of {{total}}",
     "error": "This comic couldn't be opened. It may have been moved or deleted; try rescanning the library.",
     "empty": "This comic has no pages."

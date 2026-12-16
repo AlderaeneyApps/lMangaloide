@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Jaa sivu",
+    "shareError": "Sivun jakaminen epäonnistui.",
     "page": "Sivu {{current}}/{{total}}",
     "error": "Sarjakuvaa ei voitu avata. Se on ehkä siirretty tai poistettu; skannaa kirjasto uudelleen.",
     "empty": "Sarjakuvassa ei ole sivuja."

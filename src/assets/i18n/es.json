@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Compartir página",
+    "shareError": "No se ha podido compartir la página.",
     "page": "Página {{current}} de {{total}}",
     "error": "No se ha podido abrir este cómic. Puede que se haya movido o eliminado; prueba a volver a escanear la biblioteca.",
     "empty": "Este cómic no tiene páginas."

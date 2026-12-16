@@ -14,22 +14,27 @@ import {
 import { App } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
 import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 import { StatusBar } from '@capacitor/status-bar';
 import {
   IonBackButton,
+  IonButton,
   IonButtons,
   IonContent,
   IonIcon,
+  IonItem,
+  IonPopover,
   IonRange,
   IonSpinner,
   IonTitle,
+  IonToast,
   IonToolbar,
   Platform,
 } from '@ionic/angular';
 import type { RangeCustomEvent } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { alertCircleOutline } from 'ionicons/icons';
+import { alertCircleOutline, shareOutline } from 'ionicons/icons';
 
 import type { Comic } from '../models/comic.model';
 import { ReaderMode } from '../models/settings.model';
@@ -40,7 +45,7 @@ import { comicTitle } from '../shared/library-tile/library-tile.component';
 import { startsSwipeBack } from '../shared/swipe-back';
 
 import type { TapPoint } from './gestures';
-import { DOUBLE_TAP_MS, MAX_ZOOM, ZOOM, isDoubleTap, isTap, measurePinch, zoomScroll } from './gestures';
+import { DOUBLE_TAP_MS, MAX_ZOOM, TAP_MAX_MS, ZOOM, isDoubleTap, isTap, measurePinch, zoomScroll } from './gestures';
 import { pageStep, swipeSide, tapZone } from './page-turn';
 
 /** How long the reader waits after the last page change before saving it. */
@@ -58,7 +63,21 @@ const PRELOAD = 2;
   templateUrl: 'reader.page.html',
   styleUrls: ['reader.page.scss'],
   host: { '(document:keydown)': 'onKeydown($event)' },
-  imports: [IonContent, IonToolbar, IonButtons, IonBackButton, IonTitle, IonRange, IonSpinner, IonIcon, TranslocoPipe],
+  imports: [
+    IonContent,
+    IonToolbar,
+    IonButtons,
+    IonBackButton,
+    IonTitle,
+    IonRange,
+    IonSpinner,
+    IonIcon,
+    IonButton,
+    IonPopover,
+    IonItem,
+    IonToast,
+    TranslocoPipe,
+  ],
 })
 export class ReaderPage implements OnDestroy {
   private readonly plugin = inject(COMIC_LIBRARY);
@@ -86,8 +105,11 @@ export class ReaderPage implements OnDestroy {
   /** Zero-based index of the page being viewed. */
   protected readonly page = signal(0);
   protected readonly pageIndexes = computed(() => Array.from({ length: this.pageCount() }, (_, index) => index));
-  /** Page index → URL of its image, once copied out of the archive. */
-  protected readonly pageUrls = signal<ReadonlyMap<number, string>>(new Map());
+  /** The WebView displays the converted URL, while the share sheet needs the native file. */
+  protected readonly images = signal<ReadonlyMap<number, { url: string; path: string }>>(new Map());
+  protected readonly pageMenu = signal<{ index: number; event: PointerEvent } | null>(null);
+  protected readonly shareFailed = signal(false);
+  protected readonly sharing = signal(false);
   protected readonly status = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
   /** Infinite scroll opens with just the pages; a tap brings the controls up. */
   protected readonly controlsVisible = signal(this.mode !== ReaderMode.InfiniteScroll);
@@ -106,6 +128,7 @@ export class ReaderPage implements OnDestroy {
   private saveTimer?: ReturnType<typeof setTimeout>;
   private savedPage?: number;
   /** Where and when the finger (or mouse button) went down. */
+  private longPressTimer?: ReturnType<typeof setTimeout>;
   private press?: { id: number; point: TapPoint; time: number };
   /** A tap waiting to see whether a second one makes it a double tap. */
   private pendingTap?: { point: TapPoint; action: () => void; timer: ReturnType<typeof setTimeout> };
@@ -121,7 +144,7 @@ export class ReaderPage implements OnDestroy {
   private closed = false;
 
   constructor() {
-    addIcons({ alertCircleOutline });
+    addIcons({ alertCircleOutline, shareOutline });
 
     effect(() => {
       const id = Number(this.id());
@@ -176,15 +199,48 @@ export class ReaderPage implements OnDestroy {
    * turns two quick taps into a single click, which would hide double taps.
    */
   protected onPress(event: PointerEvent): void {
-    this.press =
-      event.isPrimary === false
-        ? undefined
-        : { id: event.pointerId, point: { x: event.clientX, y: event.clientY }, time: event.timeStamp };
+    this.onPressCancel();
+    if (event.isPrimary === false || event.button !== 0) {
+      return;
+    }
+    this.press = { id: event.pointerId, point: { x: event.clientX, y: event.clientY }, time: event.timeStamp };
+    if (this.mode === ReaderMode.InfiniteScroll) {
+      const index = Number((event.target as Element).closest<HTMLElement>('.page')?.dataset['index']);
+      if (this.images().has(index)) {
+        this.longPressTimer = setTimeout(() => {
+          this.onPressCancel();
+          this.pageMenu.set({ index, event });
+        }, TAP_MAX_MS);
+      }
+    }
   }
 
-  /** The browser took the finger over to scroll: it's neither a tap nor a swipe. */
+  protected onScrollerMove(event: PointerEvent): void {
+    if (this.press && !isTap(this.press.point, { x: event.clientX, y: event.clientY }, 0)) {
+      this.onPressCancel();
+    }
+  }
+
   protected onPressCancel(): void {
+    clearTimeout(this.longPressTimer);
     this.press = undefined;
+  }
+
+  protected async sharePage(index: number): Promise<void> {
+    const image = this.images().get(index);
+    if (!image || this.sharing()) {
+      return;
+    }
+    this.sharing.set(true);
+    try {
+      await Share.share({ files: [new URL(image.path, 'file:///').href] });
+    } catch (error) {
+      if (!(error instanceof Error && error.message === 'Share canceled')) {
+        this.shareFailed.set(true);
+      }
+    } finally {
+      this.sharing.set(false);
+    }
   }
 
   protected onPagerRelease(event: PointerEvent): void {
@@ -234,6 +290,7 @@ export class ReaderPage implements OnDestroy {
   }
 
   protected onScroll(): void {
+    this.onPressCancel();
     if (this.scrollFrame === undefined) {
       this.scrollFrame = requestAnimationFrame(() => {
         this.scrollFrame = undefined;
@@ -275,7 +332,7 @@ export class ReaderPage implements OnDestroy {
     if (event.touches.length < 2) {
       return;
     }
-    this.press = undefined;
+    this.onPressCancel();
     clearTimeout(this.pendingTap?.timer);
     this.pendingTap = undefined;
     if (event.cancelable) {
@@ -367,7 +424,7 @@ export class ReaderPage implements OnDestroy {
   /** The press this pointer lifting ends, if it started one. */
   private release(event: PointerEvent): { point: TapPoint; time: number } | undefined {
     const press = this.press;
-    this.press = undefined;
+    this.onPressCancel();
     return press?.id === event.pointerId ? press : undefined;
   }
 
@@ -554,7 +611,7 @@ export class ReaderPage implements OnDestroy {
         return;
       }
       const url = Capacitor.convertFileSrc(path);
-      this.pageUrls.update((urls) => new Map(urls).set(index, url));
+      this.images.update((images) => new Map(images).set(index, { url, path }));
       if (this.mode === ReaderMode.Paginated) {
         // Have the image decoded before it is shown.
         new Image().src = url;
@@ -590,6 +647,8 @@ export class ReaderPage implements OnDestroy {
       return;
     }
     this.closed = true;
+    this.onPressCancel();
+    this.pageMenu.set(null);
     clearTimeout(this.pendingTap?.timer);
     this.observer?.disconnect();
     this.resizeObserver?.disconnect();

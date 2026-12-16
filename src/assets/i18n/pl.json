@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Udostępnij stronę",
+    "shareError": "Nie udało się udostępnić strony.",
     "page": "Strona {{current}} z {{total}}",
     "error": "Nie udało się otworzyć komiksu. Mógł zostać przeniesiony lub usunięty; przeskanuj bibliotekę ponownie.",
     "empty": "Ten komiks nie ma stron."

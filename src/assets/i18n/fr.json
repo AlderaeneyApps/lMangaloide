@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Partager la page",
+    "shareError": "Impossible de partager cette page.",
     "page": "Page {{current}} sur {{total}}",
     "error": "Impossible d'ouvrir cette BD. Elle a peut-être été déplacée ou supprimée ; réanalysez la bibliothèque.",
     "empty": "Cette BD n'a aucune page."

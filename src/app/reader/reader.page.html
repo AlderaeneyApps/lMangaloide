@@ -19,7 +19,7 @@
     (keyup.enter)="toggleControls()"
   >
     <div class="zoom">
-      @if (pageUrls().get(page()); as url) {
+      @if (images().get(page())?.url; as url) {
       <img [src]="url" [alt]="'reader.page' | transloco: { current: page() + 1, total: pageCount() }" />
       } @else {
       <ion-spinner color="light"></ion-spinner>
@@ -35,6 +35,9 @@
     [class.zoomed]="zoom() !== 1"
     [class.ignore-notch]="ignoreNotch()"
     (scroll)="onScroll()"
+    (pointermove)="onScrollerMove($event)"
+    (pointerleave)="onPressCancel()"
+    (contextmenu)="$event.preventDefault()"
     (touchstart)="onTouchChange($event)"
     (touchmove)="onPinch($event)"
     (touchend)="onTouchChange($event)"
@@ -47,7 +50,7 @@
     <div class="strip">
       @for (index of pageIndexes(); track index) {
       <div class="page" [attr.data-index]="index">
-        @if (pageUrls().get(index); as url) {
+        @if (images().get(index)?.url; as url) {
         <img
           [src]="url"
           [alt]="'reader.page' | transloco: { current: index + 1, total: pageCount() }"
@@ -58,6 +61,22 @@
       }
     </div>
   </div>
+  <ion-popover
+    [isOpen]="!!pageMenu()"
+    [event]="pageMenu()?.event"
+    reference="event"
+    [dismissOnSelect]="true"
+    (didDismiss)="pageMenu.set(null)"
+  >
+    <ng-template>
+      @if (pageMenu(); as menu) {
+      <ion-item button lines="none" [disabled]="sharing()" (click)="sharePage(menu.index)">
+        <ion-icon slot="start" name="share-outline" aria-hidden="true"></ion-icon>
+        {{ 'reader.share' | transloco }}
+      </ion-item>
+      }
+    </ng-template>
+  </ion-popover>
   } } @default {
   <div class="message" data-testid="reader-error">
     <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -71,6 +90,18 @@
         <ion-back-button defaultHref="/tabs/home" [text]="''"></ion-back-button>
       </ion-buttons>
       <ion-title>{{ title() }}</ion-title>
+      @if (mode === ReaderMode.Paginated && status() === 'ready') {
+      <ion-buttons slot="end">
+        <ion-button
+          data-testid="share-page"
+          [attr.aria-label]="'reader.share' | transloco"
+          [disabled]="!images().has(page()) || sharing()"
+          (click)="sharePage(page())"
+        >
+          <ion-icon slot="icon-only" name="share-outline" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      }
     </ion-toolbar>
   </div>
 
@@ -92,4 +123,10 @@
     </ion-toolbar>
   </div>
   }
+  <ion-toast
+    [isOpen]="shareFailed()"
+    [message]="'reader.shareError' | transloco"
+    [duration]="3000"
+    (didDismiss)="shareFailed.set(false)"
+  ></ion-toast>
 </ion-content>

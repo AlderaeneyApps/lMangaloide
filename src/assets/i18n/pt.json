@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Partilhar página",
+    "shareError": "Não foi possível partilhar a página.",
     "page": "Página {{current}} de {{total}}",
     "error": "Não foi possível abrir esta banda desenhada. Pode ter sido movida ou eliminada; analise a biblioteca novamente.",
     "empty": "Esta banda desenhada não tem páginas."

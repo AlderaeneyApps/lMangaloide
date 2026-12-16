@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Del side",
+    "shareError": "Siden kunne ikke deles.",
     "page": "Side {{current}} af {{total}}",
     "error": "Tegneserien kunne ikke åbnes. Den er måske flyttet eller slettet; prøv at scanne biblioteket igen.",
     "empty": "Tegneserien har ingen sider."

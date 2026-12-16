@@ -81,6 +81,8 @@
     }
   },
   "reader": {
+    "share": "Seite teilen",
+    "shareError": "Die Seite konnte nicht geteilt werden.",
     "page": "Seite {{current}} von {{total}}",
     "error": "Dieser Comic konnte nicht geöffnet werden. Vielleicht wurde er verschoben oder gelöscht; scanne die Bibliothek neu.",
     "empty": "Dieser Comic hat keine Seiten."

@@ -39,17 +39,25 @@
   }
 }
 
-.zoom {
+.zoom,
+.message {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.zoom {
   height: calc(var(--zoom) * 100%);
 
   img {
-    width: 100%;
     height: 100%;
     object-fit: contain;
-    pointer-events: none;
   }
 }
 
@@ -69,6 +77,7 @@
 .scroller {
   // The reader keeps the screen in place itself as pages load (see onPageLoaded).
   overflow-anchor: none;
+  -webkit-touch-callout: none;
 }
 
 // Zooming widens the whole strip; page heights follow their widths, so the
@@ -90,19 +99,10 @@
     aspect-ratio: auto;
     background: none;
   }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
 }
 
 .message {
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 12px;
   padding: 24px;
   text-align: center;
@@ -151,6 +151,7 @@
   }
 }
 
+ion-button,
 ion-back-button {
   --color: #fff;
 }

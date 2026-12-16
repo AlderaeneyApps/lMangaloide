@@ -1,6 +1,6 @@
 {
   "name": "lmangaloide",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Alderaeney",
   "homepage": "https://github.com/AlderaeneyApps/lMangaloide",
   "scripts": {
@@ -40,6 +40,7 @@
     "@capacitor/ios": "^9.2.0",
     "@capacitor/keyboard": "9.0.0",
     "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
     "@jsverse/transloco": "^9.0.0-alpha.4",
