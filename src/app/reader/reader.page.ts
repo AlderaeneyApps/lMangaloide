@@ -17,13 +17,12 @@ import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import { StatusBar } from '@capacitor/status-bar';
 import {
+  IonActionSheet,
   IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
   IonIcon,
-  IonItem,
-  IonPopover,
   IonRange,
   IonSpinner,
   IonTitle,
@@ -73,8 +72,7 @@ const PRELOAD = 2;
     IonSpinner,
     IonIcon,
     IonButton,
-    IonPopover,
-    IonItem,
+    IonActionSheet,
     IonToast,
     TranslocoPipe,
   ],
@@ -107,7 +105,7 @@ export class ReaderPage implements OnDestroy {
   protected readonly pageIndexes = computed(() => Array.from({ length: this.pageCount() }, (_, index) => index));
   /** The WebView displays the converted URL, while the share sheet needs the native file. */
   protected readonly images = signal<ReadonlyMap<number, { url: string; path: string }>>(new Map());
-  protected readonly pageMenu = signal<{ index: number; event: PointerEvent } | null>(null);
+  protected readonly selectedPage = signal<number | null>(null);
   protected readonly shareFailed = signal(false);
   protected readonly sharing = signal(false);
   protected readonly status = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
@@ -209,7 +207,7 @@ export class ReaderPage implements OnDestroy {
       if (this.images().has(index)) {
         this.longPressTimer = setTimeout(() => {
           this.onPressCancel();
-          this.pageMenu.set({ index, event });
+          this.selectedPage.set(index);
         }, TAP_MAX_MS);
       }
     }
@@ -224,6 +222,14 @@ export class ReaderPage implements OnDestroy {
   protected onPressCancel(): void {
     clearTimeout(this.longPressTimer);
     this.press = undefined;
+  }
+
+  protected onSheetDismiss(role?: string): void {
+    const index = this.selectedPage();
+    this.selectedPage.set(null);
+    if (role === 'share' && index !== null) {
+      void this.sharePage(index);
+    }
   }
 
   protected async sharePage(index: number): Promise<void> {
@@ -648,7 +654,7 @@ export class ReaderPage implements OnDestroy {
     }
     this.closed = true;
     this.onPressCancel();
-    this.pageMenu.set(null);
+    this.selectedPage.set(null);
     clearTimeout(this.pendingTap?.timer);
     this.observer?.disconnect();
     this.resizeObserver?.disconnect();

@@ -13,6 +13,7 @@ import {
 import type { Gesture, GestureDetail, RadioGroupCustomEvent } from '@ionic/angular';
 import {
   GestureController,
+  IonActionSheet,
   IonButton,
   IonButtons,
   IonContent,
@@ -24,16 +25,18 @@ import {
   IonRadioGroup,
   IonSearchbar,
   IonTitle,
+  IonToast,
   IonToolbar,
   NavController,
   Platform,
 } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { close, libraryOutline, search, settingsOutline } from 'ionicons/icons';
+import { close, libraryOutline, search, settingsOutline, shareOutline } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import type { Comic } from '../models/comic.model';
+import { TAP_MAX_MS, isTap } from '../reader/gestures';
 import { ComicsService } from '../services/comics.service';
 import { LanguageService } from '../services/language.service';
 import { LibraryService } from '../services/library.service';
@@ -62,7 +65,9 @@ type SearchScope = 'folder' | 'library';
     IonHeader,
     IonToolbar,
     IonTitle,
+    IonToast,
     IonButtons,
+    IonActionSheet,
     IonButton,
     IonSearchbar,
     IonPopover,
@@ -120,6 +125,10 @@ export class HomePage implements OnDestroy {
     () => !!this.search()?.trim() && this.shown().folders.length === 0 && this.shown().comics.length === 0,
   );
 
+  protected readonly selectedComic = signal<Comic | null>(null);
+  protected readonly shareFailed = signal(false);
+  private press?: { x: number; y: number; timer: ReturnType<typeof setTimeout> };
+  private suppressClick = false;
   private readonly requestedCovers = new Set<number>();
   /** Bumped on every reload, so covers asked for before it are dropped. */
   private generation = 0;
@@ -129,7 +138,7 @@ export class HomePage implements OnDestroy {
   private lastSwipeMove = 0;
 
   constructor() {
-    addIcons({ close, libraryOutline, search, settingsOutline });
+    addIcons({ close, libraryOutline, search, settingsOutline, shareOutline });
 
     // Load the library now, and again whenever a scan ends or the folder changes.
     effect(() => {
@@ -175,6 +184,8 @@ export class HomePage implements OnDestroy {
   }
 
   ionViewWillLeave(): void {
+    this.cancelPress();
+    this.selectedComic.set(null);
     this.backButton?.unsubscribe();
     this.folderSwipe?.enable(false);
   }
@@ -198,6 +209,7 @@ export class HomePage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.cancelPress();
     this.folderSwipe?.destroy();
   }
 
@@ -227,7 +239,52 @@ export class HomePage implements OnDestroy {
     return path.slice(0, -1).join(' / ') || null;
   }
 
-  protected read(comic: Comic): void {
+  protected startPress(event: PointerEvent, comic: Comic): void {
+    this.cancelPress();
+    if (event.isPrimary === false || event.button !== 0) {
+      return;
+    }
+    this.suppressClick = false;
+    this.press = {
+      x: event.clientX,
+      y: event.clientY,
+      timer: setTimeout(() => {
+        this.press = undefined;
+        this.suppressClick = true;
+        this.selectedComic.set(comic);
+      }, TAP_MAX_MS),
+    };
+  }
+
+  protected movePress(event: PointerEvent): void {
+    if (this.press && !isTap(this.press, { x: event.clientX, y: event.clientY }, 0)) {
+      this.cancelPress();
+      this.suppressClick = true;
+    }
+  }
+
+  protected cancelPress(): void {
+    clearTimeout(this.press?.timer);
+    this.press = undefined;
+  }
+
+  protected async onSheetDismiss(role?: string): Promise<void> {
+    const comic = this.selectedComic();
+    this.selectedComic.set(null);
+    if (role === 'share' && comic) {
+      try {
+        await this.library.shareArchive(comic.filePath);
+      } catch {
+        this.shareFailed.set(true);
+      }
+    }
+  }
+
+  protected read(comic: Comic, event: MouseEvent): void {
+    // Releasing a long press can synthesize a click. Keyboard activation has no pointer clicks.
+    if (this.selectedComic() || (this.suppressClick && event.detail > 0)) {
+      return;
+    }
     void this.nav.navigateForward(['/reader', comic.id]);
   }
 

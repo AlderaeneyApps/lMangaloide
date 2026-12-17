@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Dela fil",
+    "shareError": "Det gick inte att dela filen.",
     "title": "Hem",
     "search": {
       "open": "Sök i den här mappen",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Sida {{current}}",
+    "shareImage": "Dela bild",
     "share": "Dela sida",
     "shareError": "Det gick inte att dela sidan.",
     "page": "Sida {{current}} av {{total}}",

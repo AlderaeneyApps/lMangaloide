@@ -12,6 +12,14 @@ export class ComicLibraryWeb extends WebPlugin implements ComicLibraryPlugin {
     return { comics: [] };
   }
 
+  async shareArchive(): Promise<void> {
+    throw this.unavailable('Sharing documents is only available on Android.');
+  }
+
+  async getArchiveUrl(): Promise<{ url: string }> {
+    throw this.unavailable('Archive URLs are only available on iOS.');
+  }
+
   async getCover(): Promise<{ image: string | null }> {
     return { image: null };
   }

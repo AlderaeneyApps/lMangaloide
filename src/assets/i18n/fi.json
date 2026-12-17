@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Jaa tiedosto",
+    "shareError": "Tiedoston jakaminen epäonnistui.",
     "title": "Koti",
     "search": {
       "open": "Hae tästä kansiosta",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Sivu {{current}}",
+    "shareImage": "Jaa kuva",
     "share": "Jaa sivu",
     "shareError": "Sivun jakaminen epäonnistui.",
     "page": "Sivu {{current}}/{{total}}",

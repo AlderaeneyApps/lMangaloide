@@ -10,6 +10,7 @@ public class ComicLibraryPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pickFolder", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "listComics", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getArchiveUrl", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCover", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openComic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getPage", returnType: CAPPluginReturnPromise),
@@ -34,6 +35,24 @@ public class ComicLibraryPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["comics": comics.map { $0.toJSObject() }])
         } catch {
             call.reject("Could not list the comics: \(error.localizedDescription)", "LIST_FAILED", error)
+        }
+    }
+
+    @objc func getArchiveUrl(_ call: CAPPluginCall) {
+        guard let location = call.getString("location") else {
+            call.reject("location is required", "INVALID_ARGUMENT")
+            return
+        }
+        do {
+            let url = try library.resolve(location)
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                call.reject("Expected a comic file", "INVALID_ARGUMENT")
+                return
+            }
+            call.resolve(["url": url.absoluteString])
+        } catch {
+            call.reject("Could not access the archive", "READ_FAILED", error)
         }
     }
 

@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Del fil",
+    "shareError": "Kunne ikke dele filen.",
     "title": "Hjem",
     "search": {
       "open": "Søk i denne mappen",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Side {{current}}",
+    "shareImage": "Del bilde",
     "share": "Del side",
     "shareError": "Kunne ikke dele siden.",
     "page": "Side {{current}} av {{total}}",

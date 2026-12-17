@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Del fil",
+    "shareError": "Filen kunne ikke deles.",
     "title": "Hjem",
     "search": {
       "open": "Søg i denne mappe",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Side {{current}}",
+    "shareImage": "Del billede",
     "share": "Del side",
     "shareError": "Siden kunne ikke deles.",
     "page": "Side {{current}} af {{total}}",

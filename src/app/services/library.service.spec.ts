@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 
 import type { Comic } from '../models/comic.model';
 import type { ComicFile } from '../native/comic-library';
@@ -8,6 +10,8 @@ import { COMIC_LIBRARY } from '../native/comic-library';
 import { ComicsService } from './comics.service';
 import { LibraryService } from './library.service';
 import { SettingsService } from './settings.service';
+
+vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }));
 
 const file = (relativePath: string): ComicFile => ({
   name: relativePath.split('/').pop()!,
@@ -28,7 +32,13 @@ const stored = (relativePath: string, position: number): Comic => ({
 });
 
 describe('LibraryService', () => {
-  const plugin = { pickFolder: vi.fn(), listComics: vi.fn(), getCover: vi.fn() };
+  const plugin = {
+    getArchiveUrl: vi.fn(),
+    shareArchive: vi.fn(),
+    pickFolder: vi.fn(),
+    listComics: vi.fn(),
+    getCover: vi.fn(),
+  };
   const comics = {
     getAll: vi.fn(async (): Promise<Comic[]> => []),
     save: vi.fn(async () => undefined),
@@ -64,6 +74,24 @@ describe('LibraryService', () => {
       ],
     });
     service = TestBed.inject(LibraryService);
+  });
+
+  it('shares the Android document URI directly', async () => {
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValueOnce('android');
+    const location = 'content://library/tree/root/document/volume';
+    await service.shareArchive(location);
+    expect(plugin.shareArchive).toHaveBeenCalledWith({ location });
+    expect(Share.share).not.toHaveBeenCalled();
+  });
+
+  it('passes the encoded iOS archive URL to Share and ignores cancellation', async () => {
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValueOnce('ios');
+    const url = 'file:///Documents/Series/Vol%20%231.cbr';
+    plugin.getArchiveUrl.mockResolvedValueOnce({ url });
+    vi.mocked(Share.share).mockRejectedValueOnce(new Error('Share canceled'));
+    await service.shareArchive('Series/Vol #1.cbr');
+    expect(plugin.getArchiveUrl).toHaveBeenCalledWith({ location: 'Series/Vol #1.cbr' });
+    expect(Share.share).toHaveBeenCalledWith({ files: [url] });
   });
 
   it('indexes a mixed folder with its original locations and covers', async () => {

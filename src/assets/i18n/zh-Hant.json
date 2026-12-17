@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "分享檔案",
+    "shareError": "無法分享檔案。",
     "title": "首頁",
     "search": {
       "open": "在此資料夾中搜尋",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "第 {{current}} 頁",
+    "shareImage": "分享圖片",
     "share": "分享此頁",
     "shareError": "無法分享此頁。",
     "page": "第 {{current}} / {{total}} 頁",

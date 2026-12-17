@@ -37,6 +37,16 @@
   }
 }
 
+.tile.comic {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  img {
+    pointer-events: none;
+  }
+}
+
 // Every tile has the shape of a comic cover, so the grid lines up.
 .picture {
   display: flex;

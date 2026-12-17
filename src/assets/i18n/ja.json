@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "ファイルを共有",
+    "shareError": "ファイルを共有できませんでした。",
     "title": "ホーム",
     "search": {
       "open": "このフォルダ内を検索",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "{{current}}ページ",
+    "shareImage": "画像を共有",
     "share": "ページを共有",
     "shareError": "ページを共有できませんでした。",
     "page": "{{current}} / {{total}} ページ",

@@ -49,7 +49,9 @@ describe('ReaderPage', () => {
       imports: [
         ReaderPage,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: {
+            en: { reader: { pageNumber: 'Page {{current}}', shareImage: 'Share image' }, common: { cancel: 'Cancel' } },
+          },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
@@ -318,9 +320,9 @@ describe('ReaderPage', () => {
   });
 
   describe('infinite scroll', () => {
-    afterEach(() => document.querySelectorAll('ion-popover').forEach((popover) => popover.remove()));
+    afterEach(() => document.querySelectorAll('ion-action-sheet').forEach((popover) => popover.remove()));
 
-    it('shares the page held down, even when another page is current', async () => {
+    async function openSheet() {
       await create(ReaderMode.InfiniteScroll);
       expect(query('share-page')).toBeNull();
       const page = query('scroller')!.querySelector('[data-index="5"]')!;
@@ -328,13 +330,33 @@ describe('ReaderPage', () => {
       await vi.waitFor(
         () => {
           fixture.detectChanges();
-          expect(document.querySelector('ion-popover ion-item')).not.toBeNull();
+          expect(document.querySelector('ion-action-sheet')?.isOpen).toBe(true);
         },
         { timeout: 2000 },
       );
       page.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
       expect(Share.share).not.toHaveBeenCalled();
-      document.querySelector<HTMLElement>('ion-popover ion-item')!.click();
+      return document.querySelector('ion-action-sheet')!;
+    }
+
+    it('closes the sheet without sharing on cancel', async () => {
+      const sheet = await openSheet();
+      sheet.querySelector<HTMLElement>('.action-sheet-cancel')!.click();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(sheet.isOpen).toBe(false);
+      });
+      expect(Share.share).not.toHaveBeenCalled();
+    });
+
+    it('shares the page held down, even when another page is current', async () => {
+      const sheet = await openSheet();
+      expect(sheet.header).toBe('Page 6');
+      expect(sheet.mode).toBe('ios');
+      expect(sheet.textContent).toContain('Share image');
+      expect(sheet.textContent).toContain('Cancel');
+      sheet.querySelector<HTMLElement>('.action-sheet-button')!.click();
+      await vi.waitFor(() => expect(Share.share).toHaveBeenCalled());
       expect(Share.share).toHaveBeenCalledWith({ files: ['file:///cache/reader/5.jpg'] });
       expect(pageNumber()).toBe('5 / 10');
       expect(top().classList).toContain('hidden');
@@ -347,7 +369,7 @@ describe('ReaderPage', () => {
       page.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientY: 50 }));
       await new Promise((resolve) => setTimeout(resolve, TAP_MAX_MS + 20));
       await settle();
-      expect(fixture.nativeElement.querySelector('ion-popover').isOpen).toBe(false);
+      expect(fixture.nativeElement.querySelector('ion-action-sheet').isOpen).toBe(false);
     });
 
     it('lays out every page and opens at the last page viewed', async () => {

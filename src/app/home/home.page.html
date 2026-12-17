@@ -84,7 +84,13 @@
       [cover]="covers().get(comic.id) ?? null"
       [location]="searchesLibrary() ? locationOf(comic.relativePath.split('/')) : null"
       data-testid="tile-comic"
-      (click)="read(comic)"
+      (pointerdown)="startPress($event, comic)"
+      (pointermove)="movePress($event)"
+      (pointerup)="cancelPress()"
+      (pointercancel)="cancelPress()"
+      (pointerleave)="cancelPress()"
+      (contextmenu)="$event.preventDefault()"
+      (click)="read(comic, $event)"
     />
     }
   </div>
@@ -97,4 +103,20 @@
     </p>
   </div>
   } }
+  <ion-action-sheet
+    mode="ios"
+    [isOpen]="selectedComic() !== null"
+    [header]="selectedComic()?.fileName"
+    [buttons]="[
+      { text: 'home.shareArchive' | transloco, icon: 'share-outline', role: 'share' },
+      { text: 'common.cancel' | transloco, role: 'cancel' }
+    ]"
+    (didDismiss)="onSheetDismiss($event.detail.role)"
+  ></ion-action-sheet>
+  <ion-toast
+    [isOpen]="shareFailed()"
+    [message]="'home.shareError' | transloco"
+    [duration]="3000"
+    (didDismiss)="shareFailed.set(false)"
+  ></ion-toast>
 </ion-content>

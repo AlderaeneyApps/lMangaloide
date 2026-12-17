@@ -1,8 +1,10 @@
 package com.alderaeney.lmangaloide.comiclibrary;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -91,6 +93,37 @@ public class ComicLibraryPlugin extends Plugin {
             call.reject("The app can no longer read this folder; choose it again", "NO_ACCESS", e);
         } catch (Exception e) {
             call.reject("Could not list the comics: " + e.getMessage(), "LIST_FAILED", e);
+        }
+    }
+
+    /** Grant the receiving app read access to just this document, without copying the archive. */
+    @PluginMethod
+    public void shareArchive(PluginCall call) {
+        String location = call.getString("location");
+        if (location == null) {
+            call.reject("location is required", "INVALID_ARGUMENT");
+            return;
+        }
+        try {
+            Uri document = Uri.parse(location);
+            if (!DocumentsContract.isTreeUri(document) || !DocumentsContract.isDocumentUri(getContext(), document)) {
+                call.reject("Expected a library document", "INVALID_ARGUMENT");
+                return;
+            }
+            String type = getContext().getContentResolver().getType(document);
+            if (DocumentsContract.Document.MIME_TYPE_DIR.equals(type)) {
+                call.reject("Cannot share a folder", "INVALID_ARGUMENT");
+                return;
+            }
+            Intent send = new Intent(Intent.ACTION_SEND)
+                .setType(type != null ? type : "application/octet-stream")
+                .putExtra(Intent.EXTRA_STREAM, document)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri(null, document));
+            getActivity().startActivity(Intent.createChooser(send, null));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not share the archive", "SHARE_FAILED", e);
         }
     }
 

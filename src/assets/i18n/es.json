@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Compartir archivo",
+    "shareError": "No se ha podido compartir el archivo.",
     "title": "Inicio",
     "search": {
       "open": "Buscar en esta carpeta",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Página {{current}}",
+    "shareImage": "Compartir imagen",
     "share": "Compartir página",
     "shareError": "No se ha podido compartir la página.",
     "page": "Página {{current}} de {{total}}",

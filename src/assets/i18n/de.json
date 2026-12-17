@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Datei teilen",
+    "shareError": "Die Datei konnte nicht geteilt werden.",
     "title": "Startseite",
     "search": {
       "open": "In diesem Ordner suchen",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Seite {{current}}",
+    "shareImage": "Bild teilen",
     "share": "Seite teilen",
     "shareError": "Die Seite konnte nicht geteilt werden.",
     "page": "Seite {{current}} von {{total}}",

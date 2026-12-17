@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Partilhar ficheiro",
+    "shareError": "Não foi possível partilhar o ficheiro.",
     "title": "Início",
     "search": {
       "open": "Pesquisar nesta pasta",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Página {{current}}",
+    "shareImage": "Partilhar imagem",
     "share": "Partilhar página",
     "shareError": "Não foi possível partilhar a página.",
     "page": "Página {{current}} de {{total}}",

@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 
 import { COMIC_LIBRARY } from '../native/comic-library';
 
@@ -52,6 +53,21 @@ export class LibraryService {
 
   /** Android keeps the library in a folder the user chooses; iOS (and the web) don't. */
   readonly needsFolder = Capacitor.getPlatform() === 'android';
+
+  async shareArchive(location: string): Promise<void> {
+    // Capacitor Share takes file URLs, but Android libraries use content URIs.
+    if (Capacitor.getPlatform() === 'android') {
+      return this.plugin.shareArchive({ location });
+    }
+    const { url } = await this.plugin.getArchiveUrl({ location });
+    try {
+      await Share.share({ files: [url] });
+    } catch (error) {
+      if (!(error instanceof Error && error.message === 'Share canceled')) {
+        throw error;
+      }
+    }
+  }
 
   /** Whether a scan is running. */
   isScanning(): boolean {

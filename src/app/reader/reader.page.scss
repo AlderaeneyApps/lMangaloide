@@ -165,3 +165,39 @@ ion-back-button {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.bottom.infinite {
+  ion-toolbar {
+    --background: transparent;
+    --min-height: 52px;
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+
+  .slider {
+    padding: 0;
+  }
+
+  ion-range {
+    --bar-height: 6px;
+    --bar-border-radius: 3px;
+    --bar-background: #e6e6e6;
+    --bar-background-active: #fff;
+    --knob-background: #fff;
+    --knob-border-radius: 8px;
+    --knob-size: 22px;
+    --knob-box-shadow: 0 1px 4px #0003;
+    padding: 0 16px 0 36px;
+
+    &::part(knob) {
+      height: 15px;
+      top: calc(50% - 7.5px);
+    }
+  }
+
+  .page-number {
+    padding-inline: 0 24px;
+    font-size: 16px;
+    font-weight: 400;
+  }
+}

@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import type { GestureConfig } from '@ionic/angular';
-import { GestureController, Platform } from '@ionic/angular';
+import { GestureController, NavController, Platform } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 
@@ -31,6 +31,7 @@ describe('HomePage', () => {
   const library = {
     state,
     needsFolder: false,
+    shareArchive: vi.fn(),
     isScanning: computed(() => state().phase === 'listing' || state().phase === 'reading'),
   };
   const comics = {
@@ -57,6 +58,7 @@ describe('HomePage', () => {
             en: {
               home: {
                 title: 'Home',
+                shareArchive: 'Share file',
                 search: {
                   open: 'Search',
                   openGeneral: 'Search all',
@@ -65,7 +67,7 @@ describe('HomePage', () => {
                   noMatchesGeneral: 'No {{term}} anywhere',
                 },
               },
-              common: { back: 'Back' },
+              common: { back: 'Back', cancel: 'Cancel' },
             },
           },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
@@ -117,6 +119,53 @@ describe('HomePage', () => {
       comic(4, 'Manga/Akira.cbz'),
       comic(5, 'Comics/Saga.cbz'),
     ]);
+  });
+
+  describe('sharing a comic', () => {
+    afterEach(() => document.querySelectorAll('ion-action-sheet').forEach((sheet) => sheet.remove()));
+
+    async function holdComic() {
+      await create();
+      const navigate = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
+      const tile = fixture.nativeElement.querySelector('[data-testid="tile-comic"] button') as HTMLElement;
+      tile.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      const sheet = document.querySelector('ion-action-sheet')!;
+      await vi.waitFor(
+        () => {
+          fixture.detectChanges();
+          expect(sheet.isOpen).toBe(true);
+        },
+        { timeout: 2000 },
+      );
+      tile.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+      tile.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(library.shareArchive).not.toHaveBeenCalled();
+      return { sheet, tile, navigate };
+    }
+
+    it('offers the original archive in the same iOS sheet as the reader', async () => {
+      const { sheet } = await holdComic();
+      expect(sheet.header).toBe('Single.cbz');
+      expect(sheet.mode).toBe('ios');
+      expect(sheet.textContent).toContain('Share file');
+      sheet.querySelector<HTMLElement>('.action-sheet-button')!.click();
+      await vi.waitFor(() => expect(library.shareArchive).toHaveBeenCalledWith('loc:Single.cbz'));
+    });
+
+    it('cancels without sharing and opens the reader on the next tap', async () => {
+      const { sheet, tile, navigate } = await holdComic();
+      sheet.querySelector<HTMLElement>('.action-sheet-cancel')!.click();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(sheet.isOpen).toBe(false);
+      });
+      expect(library.shareArchive).not.toHaveBeenCalled();
+      tile.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      tile.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+      tile.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(navigate).toHaveBeenCalledWith(['/reader', 1]);
+    });
   });
 
   it('starts at the library folder: folders first, then comics', async () => {

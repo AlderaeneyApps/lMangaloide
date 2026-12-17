@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Share file",
+    "shareError": "Could not share the file.",
     "title": "Home",
     "search": {
       "open": "Search in this folder",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Page {{current}}",
+    "shareImage": "Share image",
     "share": "Share page",
     "shareError": "Could not share this page.",
     "page": "Page {{current}} of {{total}}",

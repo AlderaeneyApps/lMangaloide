@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Comparteix el fitxer",
+    "shareError": "No s’ha pogut compartir el fitxer.",
     "title": "Inici",
     "search": {
       "open": "Cerca en aquesta carpeta",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Pàgina {{current}}",
+    "shareImage": "Comparteix la imatge",
     "share": "Comparteix la pàgina",
     "shareError": "No s’ha pogut compartir la pàgina.",
     "page": "Pàgina {{current}} de {{total}}",

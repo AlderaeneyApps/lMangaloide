@@ -61,22 +61,16 @@
       }
     </div>
   </div>
-  <ion-popover
-    [isOpen]="!!pageMenu()"
-    [event]="pageMenu()?.event"
-    reference="event"
-    [dismissOnSelect]="true"
-    (didDismiss)="pageMenu.set(null)"
-  >
-    <ng-template>
-      @if (pageMenu(); as menu) {
-      <ion-item button lines="none" [disabled]="sharing()" (click)="sharePage(menu.index)">
-        <ion-icon slot="start" name="share-outline" aria-hidden="true"></ion-icon>
-        {{ 'reader.share' | transloco }}
-      </ion-item>
-      }
-    </ng-template>
-  </ion-popover>
+  <ion-action-sheet
+    mode="ios"
+    [isOpen]="selectedPage() !== null"
+    [header]="'reader.pageNumber' | transloco: { current: (selectedPage() ?? 0) + 1 }"
+    [buttons]="[
+      { text: 'reader.shareImage' | transloco, icon: 'share-outline', role: 'share' },
+      { text: 'common.cancel' | transloco, role: 'cancel' }
+    ]"
+    (didDismiss)="onSheetDismiss($event.detail.role)"
+  ></ion-action-sheet>
   } } @default {
   <div class="message" data-testid="reader-error">
     <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -106,10 +100,15 @@
   </div>
 
   @if (status() === 'ready') {
-  <div class="controls bottom" [class.hidden]="!controlsVisible()">
+  <div
+    class="controls bottom"
+    [class.infinite]="mode === ReaderMode.InfiniteScroll"
+    [class.hidden]="!controlsVisible()"
+  >
     <ion-toolbar>
       <div class="slider" [attr.dir]="sliderDirection()">
         <ion-range
+          [mode]="mode === ReaderMode.InfiniteScroll ? 'ios' : undefined"
           [min]="1"
           [max]="pageCount()"
           [step]="1"

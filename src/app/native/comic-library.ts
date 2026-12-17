@@ -29,6 +29,10 @@ export interface ComicLibraryPlugin {
    * `folder` is the Android folder from pickFolder(); iOS ignores it.
    */
   listComics(options: { folder?: string }): Promise<{ comics: ComicFile[] }>;
+  /** Android: share the original document with a temporary read grant. */
+  shareArchive(options: { location: string }): Promise<void>;
+  /** iOS: resolve the relative library location to an encoded file URL for Capacitor Share. */
+  getArchiveUrl(options: { location: string }): Promise<{ url: string }>;
   /**
    * The comic's first page as a JPEG data URL at most `maxWidth` wide (default 400), or
    * null if it has no images. Rejects with code `DAMAGED` if the file can't be decompressed.

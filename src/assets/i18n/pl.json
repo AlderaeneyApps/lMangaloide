@@ -1,5 +1,7 @@
 {
   "home": {
+    "shareArchive": "Udostępnij plik",
+    "shareError": "Nie udało się udostępnić pliku.",
     "title": "Główna",
     "search": {
       "open": "Szukaj w tym folderze",
@@ -81,6 +83,8 @@
     }
   },
   "reader": {
+    "pageNumber": "Strona {{current}}",
+    "shareImage": "Udostępnij obraz",
     "share": "Udostępnij stronę",
     "shareError": "Nie udało się udostępnić strony.",
     "page": "Strona {{current}} z {{total}}",
