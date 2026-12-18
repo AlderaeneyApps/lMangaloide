@@ -74,10 +74,6 @@
 
 .tile:not(.comic) .picture {
   background: var(--oled-surface, rgba(var(--ion-color-primary-rgb), 0.1));
-
-  ion-icon {
-    color: var(--ion-color-primary);
-  }
 }
 
 .caption {

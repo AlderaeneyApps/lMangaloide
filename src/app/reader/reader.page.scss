@@ -156,26 +156,12 @@ ion-back-button {
   --color: #fff;
 }
 
-.slider,
-.page-number {
-  padding: 0 16px;
-}
-
-.page-number {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.bottom.infinite {
+.controls.bottom {
   ion-toolbar {
     --background: transparent;
     --min-height: 52px;
     --padding-start: 0;
     --padding-end: 0;
-  }
-
-  .slider {
-    padding: 0;
   }
 
   ion-range {
@@ -199,5 +185,7 @@ ion-back-button {
     padding-inline: 0 24px;
     font-size: 16px;
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 }

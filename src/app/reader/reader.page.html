@@ -100,15 +100,11 @@
   </div>
 
   @if (status() === 'ready') {
-  <div
-    class="controls bottom"
-    [class.infinite]="mode === ReaderMode.InfiniteScroll"
-    [class.hidden]="!controlsVisible()"
-  >
+  <div class="controls bottom" [class.hidden]="!controlsVisible()">
     <ion-toolbar>
       <div class="slider" [attr.dir]="sliderDirection()">
         <ion-range
-          [mode]="mode === ReaderMode.InfiniteScroll ? 'ios' : undefined"
+          mode="ios"
           [min]="1"
           [max]="pageCount()"
           [step]="1"
