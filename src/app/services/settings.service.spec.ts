@@ -23,7 +23,7 @@ describe('SettingsService', () => {
   it('loads the saved settings', async () => {
     db.query.mockResolvedValue([
       { key: SettingKey.Theme, value: 'oled' },
-      { key: SettingKey.ReaderMode, value: 'infinite_scroll' },
+      { key: SettingKey.ReaderMode, value: 'paginated' },
       { key: SettingKey.ReadingDirection, value: 'ltr' },
       { key: SettingKey.IgnoreNotch, value: '1' },
       { key: SettingKey.Language, value: 'es' },
@@ -36,7 +36,7 @@ describe('SettingsService', () => {
 
     expect(settings).toEqual({
       theme: AppTheme.Oled,
-      readerMode: ReaderMode.InfiniteScroll,
+      readerMode: ReaderMode.Paginated,
       readingDirection: ReadingDirection.LeftToRight,
       ignoreNotch: true,
       language: 'es',
@@ -45,7 +45,7 @@ describe('SettingsService', () => {
       libraryFolderName: 'Comics',
     });
     expect(service.theme()).toBe(AppTheme.Oled);
-    expect(service.readerMode()).toBe(ReaderMode.InfiniteScroll);
+    expect(service.readerMode()).toBe(ReaderMode.Paginated);
     expect(service.readingDirection()).toBe(ReadingDirection.LeftToRight);
     expect(service.ignoreNotch()).toBe(true);
   });
@@ -57,7 +57,7 @@ describe('SettingsService', () => {
 
     expect(settings).toEqual({
       theme: AppTheme.System,
-      readerMode: ReaderMode.Paginated,
+      readerMode: ReaderMode.InfiniteScroll,
       readingDirection: ReadingDirection.RightToLeft,
       ignoreNotch: false,
       language: null,
@@ -119,7 +119,7 @@ describe('SettingsService', () => {
   it('does not change the signal when saving fails', async () => {
     db.run.mockRejectedValueOnce(new Error('disk full'));
 
-    await expect(service.setReaderMode(ReaderMode.InfiniteScroll)).rejects.toThrow('disk full');
-    expect(service.readerMode()).toBe(ReaderMode.Paginated);
+    await expect(service.setReaderMode(ReaderMode.Paginated)).rejects.toThrow('disk full');
+    expect(service.readerMode()).toBe(ReaderMode.InfiniteScroll);
   });
 });

@@ -57,7 +57,7 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: AppTheme.System,
-  readerMode: ReaderMode.Paginated,
+  readerMode: ReaderMode.InfiniteScroll,
   readingDirection: ReadingDirection.RightToLeft,
   ignoreNotch: false,
   language: null,

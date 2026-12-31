@@ -76,6 +76,15 @@ export const MIGRATIONS: capSQLiteVersionUpgrade[] = [
       );`,
     ],
   },
+  {
+    toVersion: 5,
+    statements: [
+      // Remove the v1 seed before onboarding so the app's default applies.
+      `DELETE FROM settings
+       WHERE key = 'reader_mode' AND value = 'paginated'
+         AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'onboarding_completed' AND value = '1');`,
+    ],
+  },
 ];
 
 /** The schema version the app expects: the newest migration's. */
